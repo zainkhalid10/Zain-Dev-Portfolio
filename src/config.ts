@@ -1,180 +1,281 @@
+/**
+ * Single source of truth for the developer portfolio content.
+ * Synced with Muhammad Zain's CV (2026).
+ */
+
+export interface Project {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: string;
+  year: string;
+  description: string;
+  highlights: string[];
+  stack: string[];
+  github?: string;
+  live?: string;
+  image?: string;
+  /** Accent used for the generative card art */
+  hue: string;
+  featured?: boolean;
+}
+
+export interface Experience {
+  role: string;
+  company: string;
+  country: string;
+  mode: string;
+  period: string;
+  current?: boolean;
+  points: string[];
+}
+
 export const config = {
-    developer: {
-        name: "Muhammad Zain",
-        fullName: "Muhammad Zain",
-        title: "Computer Scientist",
-        description: "I make intelligent systems by blending my CS roots with advanced AI development."
-    },
-    social: {
-        github: "zainkhalid10",
-        email: "of.mzain@gmail.com",
-        location: "Islamabad, Pakistan, 47080"
-    },
-    about: {
-        title: "About Me",
-        description: "Graduated with a Bachelors in Computer Science from FAST NUCES with strong full-stack development foundations and a deep interest in AI/ML. I build responsive interfaces, scalable APIs, and practical end-to-end software solutions using modern web technologies and data-driven engineering."
-    },
-    experiences: [
-        {
-            position: "AI Engineer",
-            company: "American Darling",
-            period: "Sep 2025 - Feb 2026",
-            location: "Remote",
-            description:
-                "Built automation pipelines for creative teams to generate, optimize, and schedule content at scale. Leveraged OpenAI API, Hugging Face Transformers, and LangChain for content generation workflows, combined with Zapier and Make for task orchestration. Implemented scheduling and publishing pipelines via Buffer and Hootsuite. Developed lightweight backend services using FastAPI and managed data flows with SQLite. Focused on prompt engineering, workflow automation, and integrating AI into marketing operations to improve content consistency and turnaround time.",
-            technologies: [
-                "OpenAI API",
-                "Hugging Face Transformers",
-                "LangChain",
-                "Zapier",
-                "Make",
-                "Buffer",
-                "Hootsuite",
-                "FastAPI",
-                "SQLite",
-                "Prompt Engineering",
-                "Workflow Automation"
-            ]
-        }
+  developer: {
+    name: "Muhammad Zain",
+    firstName: "Muhammad",
+    lastName: "Zain",
+    title: "Computer Scientist",
+    headline: "AI Engineer & Creative Technologist",
+    description:
+      "I build intelligent systems — and the stories that sell them.",
+  },
+  social: {
+    github: "zainkhalid10",
+    email: "of.mzain@gmail.com",
+    location: "Islamabad, Pakistan",
+    timezone: "Asia/Karachi",
+  },
+  about: {
+    statement:
+      "I'm a computer scientist from FAST-NUCES who works where engineering meets storytelling. I build AI agents, ML pipelines and full-stack products — then direct the content, visuals and motion that put them in front of people. Code and craft, shipped together.",
+    stats: [
+      { value: 8, suffix: "+", label: "Featured builds" },
+      { value: 7, suffix: "+", label: "UK & US brands served" },
+      { value: 3, suffix: "", label: "International roles" },
+      { value: 12, suffix: "", label: "Public repositories" },
     ],
-    coCurricular: [
-        {
-            position: "Teacher Assistant",
-            company: "FAST-NUCES, Islamabad Campus",
-            period: "Jan 2026 - Present",
-            location: "Islamabad, Pakistan",
-            description: "Mentor and assess junior students for the Statistical and Modelling course, with a focus on conceptual clarity and practical problem solving."
-        },
-        {
-            position: "Campus Ambassador",
-            company: "3Musafir International",
-            period: "Oct 2025 - Present",
-            location: "Islamabad, Pakistan",
-            description: "Promote brand initiatives on campus, collaborate with student societies, and coordinate events to increase reach and engagement."
-        },
-        {
-            position: "Head Team Media",
-            company: "FAST Adventure Society",
-            period: "Sep 2024 - Aug 2025",
-            location: "Islamabad, Pakistan",
-            description: "Led social media strategy and managed visual content pipelines for society campaigns, activities, and announcements."
-        },
-        {
-            position: "Head Team Media",
-            company: "Takhleeq FAST Islamabad",
-            period: "Sep 2024 - Aug 2025",
-            location: "Islamabad, Pakistan",
-            description: "Directed media planning and content publishing, ensuring consistent branding and timely communication across social platforms."
-        }
-    ],
-    projects: [
-        {
-            id: 1,
-            title: "FlowMind",
-            category: "AI Productivity",
-            technologies: "Next.js, TypeScript, Prisma, React, AI",
-            image: "/images/project-1.webp",
-            description: "AI-powered platform that generates personalized routines based on personality profile, energy levels, and goals."
-        },
-        {
-            id: 2,
-            title: "Neuro-Crypt",
-            category: "Fintech / AI",
-            technologies: "TypeScript, ML, Sentiment Analysis, Analytics",
-            image: "/images/project-2.webp",
-            description: "Behavioral crypto analytics platform combining sentiment, market signals, and ML-driven forecasting."
-        },
-        {
-            id: 3,
-            title: "Generative Ad",
-            category: "Generative AI",
-            technologies: "Python, Deep Learning, AI/ML",
-            image: "/images/project-3.webp",
-            description: "AI-driven ad generation platform for producing and optimizing creative campaign content."
-        },
-        {
-            id: 4,
-            title: "Theft-Detection",
-            category: "Computer Vision",
-            technologies: "YOLOv8, ByteTrack, Python, OpenCV",
-            image: "/images/project-4.webp",
-            description: "Real-time surveillance theft detection and tracking system with event annotation and alerts."
-        },
-        {
-            id: 5,
-            title: "Body-parts-detector",
-            category: "Computer Vision",
-            technologies: "OpenCV, MediaPipe, Python",
-            image: "/images/project-5.webp",
-            description: "Real-time body part detector using MediaPipe and OpenCV."
-        },
-        {
-            id: 6,
-            title: "Finger Gesture Calculator",
-            category: "Computer Vision",
-            technologies: "MediaPipe, OpenCV, Python",
-            image: "/images/placeholder.webp",
-            description: "Finger-based gesture calculator for arithmetic operations."
-        },
-        {
-            id: 7,
-            title: "FingerTracker",
-            category: "Computer Vision",
-            technologies: "MediaPipe, OpenCV, Python",
-            image: "/images/placeholder.webp",
-            description: "Gesture-based drawing system on a virtual canvas."
-        },
-        {
-            id: 8,
-            title: "VanishingShirt",
-            category: "Computer Vision",
-            technologies: "MediaPipe, OpenCV, Python",
-            image: "/images/placeholder.webp",
-            description: "Real-time shirt vanishing effect with gesture triggers."
-        },
-        {
-            id: 9,
-            title: "Secure File Storage System with RBAC",
-            category: "Security",
-            technologies: "Flask, Python, AES-256, RSA, RBAC, HMAC",
-            image: "/images/placeholder.webp",
-            description: "Secure file storage system with encrypted files, role-based access control, and auditable activity logs."
-        },
-        {
-            id: 10,
-            title: "Tetris Game",
-            category: "Game Development",
-            technologies: "C++, SFML",
-            image: "/images/placeholder.webp",
-            description: "Classic Tetris implementation with game loops, collision logic, scoring, and polished controls."
-        }
-    ],
-    contact: {
-        email: "of.mzain@gmail.com",
-        phone: "+92 303 0603432",
-        whatsapp: "https://wa.me/923030603432",
-        github: "https://github.com/zainkhalid10",
-        linkedin: "https://www.linkedin.com/in/muhammad-zain-a0313630b",
-        twitter: "https://x.com/onlyzainss",
-        facebook: "https://www.facebook.com/muhammadzain459/",
-        instagram: "https://instagram.com/onlyzainss",
-        instagramSecondary: "https://instagram.com/c.art.___",
-        resume: "https://raw.githubusercontent.com/zainkhalid10/Portfolio/main/CV.pdf"
+  },
+  education: {
+    degree: "B.S. Computer Science",
+    school: "National University of Computing & Emerging Sciences (FAST)",
+    location: "Islamabad",
+    period: "Sep 2021 — Sep 2026",
+  },
+  experiences: [
+    {
+      role: "Brand Content Manager",
+      company: "Vector Inc",
+      country: "PK",
+      mode: "Hybrid",
+      period: "Jun 2026 — Present",
+      current: true,
+      points: [
+        "Produce AI-powered content for international clients.",
+        "Develop strategies, concepts, scripts and visual direction.",
+        "Create AI-generated videos and visual assets.",
+        "Handle voice-over, editing, VFX, SFX and sound design.",
+        "Deliver polished, client-ready productions.",
+      ],
     },
-    skills: {
-        develop: {
-            title: "WEB DEVELOPMENT & AI/ML",
-            description: "Building intelligent and scalable software products",
-            details: "I work across frontend, backend, cloud, and machine learning workflows to build complete solutions with strong engineering fundamentals.",
-            tools: ["React", "Next.js", "Node.js", "Express", "Python", "Java", "C++", "TensorFlow", "PyTorch", "OpenCV"]
-        },
-        design: {
-            title: "FULL-STACK & DEVOPS",
-            description: "From UI to deployment and operations",
-            details: "I create production-focused systems with robust APIs, reliable databases, and practical deployment workflows.",
-            tools: ["MySQL", "MongoDB", "PostgreSQL", "Docker", "Kubernetes", "AWS", "Git", "CI/CD", "TailwindCSS", "UI/UX"]
-        }
-    }
+    {
+      role: "Brand Content Creator",
+      company: "American Darling",
+      country: "US",
+      mode: "Remote",
+      period: "Sep 2025 — Feb 2026",
+      points: [
+        "Created content for 7+ UK & US brands.",
+        "Wrote social posts, captions, blogs and marketing copy.",
+        "Managed content calendars and publishing schedules.",
+        "Adapted content to different brand voices and audiences.",
+        "Used AI tools to speed up ideation and creation.",
+        "Researched trends and competitors to raise content quality.",
+      ],
+    },
+    {
+      role: "Developer & Creator",
+      company: "Stratify One",
+      country: "UK",
+      mode: "Remote",
+      period: "Jul 2025 — Sep 2025",
+      points: [
+        "Worked across multiple early-stage startups in the UK.",
+        "Built and maintained strong client relationships.",
+        "Turned platform ideas into reality with code and creative direction.",
+        "Owned the journey from development to content creation.",
+      ],
+    },
+  ] as Experience[],
+  coCurricular: [
+    { role: "Campus Ambassador", org: "Teen Musafir International" },
+    { role: "Head, Team Media", org: "Takhleeq Society" },
+    { role: "Head, Team Media", org: "FAST Adventure Society" },
+    { role: "Volunteer", org: "NASCON Got Talent" },
+    { role: "Volunteer", org: "FAST Adventure Society" },
+  ],
+  projects: [
+    {
+      id: "flowmind",
+      title: "FlowMind",
+      subtitle: "AI-powered requirements engineering",
+      category: "AI Platform",
+      year: "2026",
+      description:
+        "An AI requirements-analysis platform that reads messy documents and turns them into validated, traceable requirements.",
+      highlights: [
+        "Automated extraction, validation, analysis and reporting workflows",
+        "OCR + document processing feeding LLM agents",
+        "Collaboration flows for reviewing and refining requirements",
+      ],
+      stack: ["FastAPI", "LangChain", "LLMs", "OCR", "Python"],
+      github: "https://github.com/zainkhalid10/FlowMind",
+      image: "/images/project-1.webp",
+      hue: "#9dff5c",
+      featured: true,
+    },
+    {
+      id: "neurocrypt",
+      title: "NeuroCrypt",
+      subtitle: "Behavioral crypto analytics",
+      category: "Fintech · ML",
+      year: "2025",
+      description:
+        "A real-time crypto analytics platform that blends market data, sentiment and machine-learning forecasts into one dashboard.",
+      highlights: [
+        "LSTM, XGBoost & Random Forest forecasting",
+        "Live Binance & Finnhub market feeds",
+        "Interactive sentiment + market dashboards",
+      ],
+      stack: ["TypeScript", "LSTM", "XGBoost", "Binance API", "Finnhub"],
+      github: "https://github.com/zainkhalid10/Neuro-Crypt",
+      image: "/images/project-2.webp",
+      hue: "#3ee6d0",
+      featured: true,
+    },
+    {
+      id: "agenticai",
+      title: "AgenticAI",
+      subtitle: "Multi-agent animated video generation",
+      category: "Generative AI",
+      year: "2026",
+      description:
+        "A multi-agent pipeline that writes a story, scripts it, voices it, illustrates it and composes the final animated video.",
+      highlights: [
+        "Story → script → TTS → images → video, fully automated",
+        "LangGraph agents orchestrated behind a FastAPI service",
+        "Runs locally with Ollama models and a React front-end",
+      ],
+      stack: ["LangGraph", "FastAPI", "React", "Ollama", "OpenCV"],
+      github: "https://github.com/zainkhalid10/CInematic_Video_generator",
+      hue: "#b18cff",
+      featured: true,
+    },
+    {
+      id: "theft-detection",
+      title: "Theft Detection",
+      subtitle: "Real-time surveillance intelligence",
+      category: "Computer Vision",
+      year: "2025",
+      description:
+        "A real-time theft detection system that tracks people and objects, reads behaviour and raises automated security alerts.",
+      highlights: [
+        "YOLOv8 object detection with ByteTrack tracking",
+        "Behavioural analysis to flag suspicious events",
+        "Automated alerts with annotated evidence",
+      ],
+      stack: ["YOLOv8", "ByteTrack", "OpenCV", "Python"],
+      github: "https://github.com/zainkhalid10/Theft-Detection",
+      image: "/images/project-4.webp",
+      hue: "#5ab8ff",
+      featured: true,
+    },
+    {
+      id: "computer-vision",
+      title: "Computer Vision Lab",
+      subtitle: "Gesture & body tracking experiments",
+      category: "Computer Vision",
+      year: "2024",
+      description:
+        "Real-time gesture and body-tracking apps — virtual drawing, a finger-gesture calculator and an invisibility effect.",
+      highlights: [],
+      stack: ["MediaPipe", "OpenCV", "Python"],
+      github: "https://github.com/zainkhalid10/Computer_Vision",
+      hue: "#ff7ad9",
+    },
+    {
+      id: "secure-storage",
+      title: "Secure File Storage",
+      subtitle: "Encrypted storage with RBAC",
+      category: "Security",
+      year: "2024",
+      description:
+        "A Flask file store with AES-256 encryption, role-based access control and auditable activity logs.",
+      highlights: [],
+      stack: ["Flask", "AES-256", "RSA", "RBAC", "HMAC"],
+      github: "https://github.com/zainkhalid10/Secure-File-Storage-System-with-RBAC",
+      hue: "#ffb347",
+    },
+    {
+      id: "tetris",
+      title: "Tetris",
+      subtitle: "C++ & SFML",
+      category: "Game Dev",
+      year: "2023",
+      description:
+        "An optimized Tetris with collision detection, scoring, levels and high-score tracking.",
+      highlights: [],
+      stack: ["C++", "SFML"],
+      github: "https://github.com/zainkhalid10/Tetris-Game",
+      hue: "#ff5f5f",
+    },
+    {
+      id: "portfolio",
+      title: "This Portfolio",
+      subtitle: "Design & engineering",
+      category: "Web",
+      year: "2026",
+      description:
+        "The site you're on — React, TypeScript, a hand-written WebGL shader and GSAP motion, tuned to stay fast on phones.",
+      highlights: [],
+      stack: ["React", "TypeScript", "WebGL", "GSAP"],
+      github: "https://github.com/zainkhalid10/Zain-Dev-Portfolio",
+      live: "https://zain-dev-portfolio-five.vercel.app/",
+      hue: "#d4ff3f",
+    },
+  ] as Project[],
+  skills: [
+    {
+      group: "Languages",
+      items: ["Python", "JavaScript", "TypeScript", "C++", "SQL", "Assembly"],
+    },
+    {
+      group: "AI & Backend",
+      items: ["FastAPI", "LangChain", "LangGraph", "TensorFlow", "Scikit-learn", "Ollama"],
+    },
+    {
+      group: "Databases",
+      items: ["MySQL", "PostgreSQL", "MongoDB", "ChromaDB"],
+    },
+    {
+      group: "DevOps & Automation",
+      items: ["Docker", "Kubernetes", "Airflow", "MLflow", "n8n", "Zapier"],
+    },
+    {
+      group: "Design & Media",
+      items: ["Nano Banana", "Omni", "Veo", "Figma", "Canva", "Adobe", "DaVinci", "CapCut", "Notion"],
+    },
+  ],
+  contact: {
+    email: "of.mzain@gmail.com",
+    phone: "+92 303 0603432",
+    whatsapp: "https://wa.me/923030603432",
+    github: "https://github.com/zainkhalid10",
+    linkedin: "https://www.linkedin.com/in/muhammad-zain-a0313630b",
+    twitter: "https://x.com/onlyzainss",
+    facebook: "https://www.facebook.com/muhammadzain459/",
+    instagram: "https://instagram.com/onlyzainss",
+    instagramSecondary: "https://instagram.com/c.art.___",
+    resume: "/Muhammad-Zain-CV.pdf",
+  },
 };
-
-

@@ -4,12 +4,10 @@ import { Analytics } from "@vercel/analytics/react";
 import "./App.css";
 
 const Gateway = lazy(() => import("./pages/Gateway"));
-const CharacterModel = lazy(() => import("./components/Character"));
-const MainContainer = lazy(() => import("./components/MainContainer"));
+const DevPortfolio = lazy(() => import("./dev/DevPortfolio"));
 const MyWorks = lazy(() => import("./pages/MyWorks"));
 const Play = lazy(() => import("./pages/Play"));
-const CreativePortfolio = lazy(() => import("./pages/creative/CreativePortfolio"));
-import { LoadingProvider } from "./context/LoadingProvider";
+const CreativePortfolio = lazy(() => import("./creative/CreativePortfolio"));
 
 const App = () => {
   return (
@@ -28,15 +26,9 @@ const App = () => {
         <Route
           path="/dev"
           element={
-            <LoadingProvider>
-              <Suspense>
-                <MainContainer>
-                  <Suspense>
-                    <CharacterModel />
-                  </Suspense>
-                </MainContainer>
-              </Suspense>
-            </LoadingProvider>
+            <Suspense fallback={<div style={{ background: "#070709", width: "100vw", height: "100svh" }} />}>
+              <DevPortfolio />
+            </Suspense>
           }
         />
         {/* Project archive */}

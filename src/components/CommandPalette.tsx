@@ -86,26 +86,26 @@ function runCommand(raw: string): { lines: Line[]; special?: "matrix" | "hire" |
   switch (cmd) {
     case "whoami":
       return { lines: [
-        { type: "accent",  text: `▸ ${config.developer.fullName}` },
+        { type: "accent",  text: `▸ ${config.developer.name}` },
         { type: "output",  text: `  ${config.developer.title}` },
         { type: "output",  text: `  📍 ${config.social.location}` },
         { type: "output",  text: `  ${config.developer.description}` },
+        { type: "output",  text: `  ${config.education.degree} · FAST-NUCES` },
       ]};
 
     case "skills":
       return { lines: [
         { type: "accent", text: "▸ Tech Stack" },
-        { type: "output", text: "  Languages  · Python · TypeScript · JavaScript · C++" },
-        { type: "output", text: "  Frontend   · React · Next.js · Three.js · GSAP" },
-        { type: "output", text: "  Backend    · Node.js · FastAPI · PostgreSQL · Redis" },
-        { type: "output", text: "  AI / ML    · PyTorch · LangChain · OpenAI · HuggingFace" },
-        { type: "output", text: "  DevOps     · Docker · AWS · Vercel · GitHub Actions" },
+        ...config.skills.map((s) => ({
+          type: "output" as LineType,
+          text: `  ${s.group.padEnd(20)}· ${s.items.join(" · ")}`,
+        })),
       ]};
 
     case "projects":
       return { lines: [
         { type: "accent", text: "▸ Selected Projects" },
-        ...config.projects.slice(0, 5).map((p, i) => ({
+        ...config.projects.map((p, i) => ({
           type: "output" as LineType,
           text: `  ${String(i + 1).padStart(2, "0")}. ${p.title} — ${p.category}`,
         })),

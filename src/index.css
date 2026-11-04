@@ -1,89 +1,47 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap");
+/*
+ * Global base.
+ *
+ * Scrolling contract (fixes the "stuck scroll" on phones):
+ *  - The document (<html>) is the ONLY scroll container.
+ *  - Never set overflow:hidden/auto on <body> or wrappers — that creates
+ *    nested scrollers that swallow touch momentum on iOS/Android.
+ *  - Horizontal overflow is cut with `overflow-x: clip`, which does NOT
+ *    create a scroll container.
+ */
 
 :root {
-  font-family: "Geist", sans-serif;
-
+  font-family: "Geist", system-ui, sans-serif;
   font-optical-sizing: auto;
-  font-style: normal;
   line-height: 1.5;
-  scroll-behavior: smooth;
-  color-scheme: light dark;
+  color-scheme: dark;
   color: #eae5ec;
-  background-color: var(--backgroundColor);
-
+  background-color: #0b080c;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
   --accentColor: #c2a4ff;
-  --accentMuted: rgba(194, 164, 255, 0.55);
   --backgroundColor: #0b080c;
-  --surfaceColor: #121018;
-  --borderColor: rgba(255, 255, 255, 0.08);
   --textMuted: rgba(234, 229, 236, 0.55);
-  --easeOut: cubic-bezier(0.22, 1, 0.36, 1);
-  --easeInOut: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-fast: 0.35s;
-  --duration-base: 0.55s;
-  --duration-slow: 0.85s;
-  --text-primary: #eae5ec;
-  --text-display: clamp(2.25rem, 5vw, 4.5rem);
-  --text-heading: clamp(1.75rem, 3vw, 3.5rem);
-  --text-body: 15px;
-  --vh: 100vh;
-  --vh: 100svh;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: "Geist", sans-serif;
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  overflow: hidden;
-}
-
-/* Allow scrolling on mobile */
-@media only screen and (max-width: 768px) {
-  body {
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    height: auto !important;
-    min-height: 100svh !important;
-    touch-action: manipulation;
-    max-width: 100vw;
-  }
-
-  html {
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    touch-action: manipulation;
-    max-width: 100vw;
-  }
-
-  /* Static layout for mobile — no Lenis/fixed scroll container */
-  .container-main {
-    position: static !important;
-    height: auto !important;
-    width: 100% !important;
-    overflow-x: hidden !important;
-  }
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--backgroundColor);
+  overflow-x: clip;
 }
 
 a {
   color: inherit;
   text-decoration: inherit;
-}
-
-a:hover {
-  color: var(--accentColor);
 }
 
 a:focus-visible,
@@ -92,20 +50,24 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-.section-eyebrow {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--textMuted);
-  font-weight: 500;
-  margin-bottom: 14px;
+img,
+video,
+canvas {
+  max-width: 100%;
 }
 
-.reveal-visible,
-.reveal-item {
-  opacity: 1;
-  transform: none;
+/* ── Route view-transitions (react-router `viewTransition`) ─────────────── */
+::view-transition-old(root) {
+  animation: vt-out 0.45s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes vt-out {
+  to { opacity: 0; transform: scale(0.97); filter: blur(6px); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(24px) scale(1.02); filter: blur(8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -116,150 +78,5 @@ button:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .reveal,
-  .reveal-item,
-  .landing-badge,
-  .landing-tagline,
-  .landing-actions,
-  .landing-scroll-cue {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
-  }
-}
-
-main {
-  opacity: 1;
-  transition: 0.3s;
-}
-
-.main-active {
-  opacity: 0;
-  animation: fadeIn 1s 1;
-  animation-fill-mode: forwards;
-}
-
-@keyframes fadeIn {
-  100% {
-    opacity: 1;
-  }
-}
-
-body {
-  margin: 0;
-  height: auto;
-  background-color: var(--backgroundColor);
-  flex-grow: 1;
-  --cWidth: calc(100% - 30px);
-  --cMaxWidth: 1920px;
-  max-width: 100vw;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9998;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
-}
-
-.main-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
-}
-
-.container-main {
-  width: 100%;
-  margin: auto;
-  position: relative;
-}
-
-.container1 {
-  width: var(--cWidth);
-  height: var(--vh);
-  margin: auto;
-  position: relative;
-}
-
-.split-line {
-  overflow: hidden;
-}
-
-.split-h2 {
-  overflow: hidden;
-  display: flex;
-  white-space: nowrap;
-  flex-wrap: nowrap;
-}
-
-.techstack {
-  width: 100%;
-  position: relative;
-  height: var(--vh);
-  min-height: 100vh;
-  margin: 0 auto;
-  margin-top: 0;
-  margin-bottom: 0;
-  padding-top: 150px;
-  padding-bottom: 150px;
-  background: linear-gradient(180deg, rgba(11, 8, 12, 0.95) 0%, rgba(11, 8, 12, 0.98) 100%);
-  background-color: var(--backgroundColor);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.techstack::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background:
-    radial-gradient(circle at 20% 50%, rgba(194, 164, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 50%, rgba(194, 164, 255, 0.08) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.techstack>* {
-  position: relative;
-  z-index: 1;
-}
-
-.techstack h2 {
-  font-size: 80px;
-  text-align: center;
-  position: absolute;
-  width: 100%;
-  top: 150px;
-  left: 0;
-  font-weight: 400;
-  text-transform: uppercase;
-  z-index: 3;
-  margin: 0;
-}
-
-@media screen and (min-width: 768px) {
-  body {
-    --cWidth: 94%;
-  }
-}
-
-@media screen and (max-width: 900px) {
-  .techstack h2 {
-    font-size: 40px;
   }
 }

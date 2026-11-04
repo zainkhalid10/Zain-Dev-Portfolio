@@ -1,346 +1,273 @@
+/**
+ * Gateway — choose a world, then fall into it.
+ *
+ * One full-screen shader renders both worlds (violet/lime "Developer" and
+ * ember/amber "Creative") blended across a seam. Hovering a world widens it;
+ * choosing one runs the fall-in dive:
+ *
+ *   0.00s  chosen world sweeps across the screen, UI blurs toward you
+ *   0.15s  shader spirals inward & accelerates, warp streaks rush past
+ *   1.30s  light floods the screen in the destination's colour
+ *   1.75s  navigate — the destination plays a matching "landing"
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import gsap from "gsap";
-import WorldCanvas from "./WorldCanvas";
-import DiveOverlay, { DiveTarget } from "./DiveOverlay";
+import HeroShader, { PALETTES, ShaderControls } from "../dev/HeroShader";
+import Cursor from "../dev/Cursor";
+import { useLocalTime } from "../dev/hooks";
+import { isFinePointer, prefersReducedMotion, setArrival, World } from "../dev/smooth";
+import { config } from "../config";
+import "../dev/dev.css";
 import "./Gateway.css";
 
-// Card identity colours [r, g, b]
-const DEV_COLOR:    [number, number, number] = [194, 164, 255];
-const CREATE_COLOR: [number, number, number] = [240, 165,   0];
+const WORLDS: Record<World, { path: string; accent: string; bg: string }> = {
+  dev: { path: "/dev", accent: "#d4ff3f", bg: "#070709" },
+  creative: { path: "/creative", accent: "#ffb547", bg: "#0c0806" },
+};
 
-const Gateway = () => {
-  const navigate      = useNavigate();
-  const containerRef  = useRef<HTMLDivElement>(null);
-  const devCardRef    = useRef<HTMLButtonElement>(null);
-  const createCardRef = useRef<HTMLButtonElement>(null);
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const easeIn = (t: number) => t * t * t;
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
-  const [transitioning, setTransitioning] = useState(false);
-  const [dive, setDive] = useState<{ target: DiveTarget; path: string } | null>(null);
+/* ── Warp streaks: a 3D starfield we fall through ─────────────────────── */
+function runWarp(canvas: HTMLCanvasElement, color: string, getZoom: () => number) {
+  const ctx = canvas.getContext("2d")!;
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  const W = window.innerWidth, H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // ── Lock body scroll ────────────────────────────────────────────────────────
+  const N = W < 768 ? 220 : 460;
+  const stars = Array.from({ length: N }, () => ({
+    x: (Math.random() * 2 - 1) * 1.2,
+    y: (Math.random() * 2 - 1) * 1.2,
+    z: 0.2 + Math.random() * 0.8,
+  }));
+  const cx = W / 2, cy = H / 2, R = Math.max(W, H) * 0.55;
+  let last = performance.now();
+  let raf = 0;
+
+  const frame = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const z = getZoom();
+    const speed = 0.15 + z * z * 3.2;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+
+    for (const s of stars) {
+      const prevZ = s.z;
+      s.z -= speed * dt;
+      if (s.z <= 0.02) {
+        s.x = (Math.random() * 2 - 1) * 1.2;
+        s.y = (Math.random() * 2 - 1) * 1.2;
+        s.z = 1;
+        continue;
+      }
+      const x1 = cx + (s.x / prevZ) * R * 0.5;
+      const y1 = cy + (s.y / prevZ) * R * 0.5;
+      const x2 = cx + (s.x / s.z) * R * 0.5;
+      const y2 = cy + (s.y / s.z) * R * 0.5;
+      const a = (1 - s.z) * clamp01(z * 1.6);
+      ctx.globalAlpha = a;
+      ctx.lineWidth = (1 - s.z) * 2.6 + 0.3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(raf);
+}
+
+export default function Gateway() {
+  const navigate = useNavigate();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const warpRef = useRef<HTMLCanvasElement>(null);
+  const controls = useRef<ShaderControls>({ split: 0.5, vertical: 0, zoom: 0 });
+  const target = useRef(0.5);
+  const [hover, setHover] = useState<World | null>(null);
+  const [diving, setDiving] = useState<World | null>(null);
+  const [ready, setReady] = useState(false);
+  const time = useLocalTime(config.social.timezone);
+
+  // Page chrome: tokens, no scroll, fresh intro
   useEffect(() => {
-    document.body.style.overflow = "hidden";
-    document.body.style.height   = "100vh";
+    const html = document.documentElement;
+    html.classList.add("dv-page", "gw-page");
+    const t = setTimeout(() => setReady(true), 60);
+    // Warm both worlds' code so the page is ready the moment the dive ends.
+    const warm = setTimeout(() => {
+      import("../dev/DevPortfolio");
+      import("../creative/CreativePortfolio");
+    }, 1200);
     return () => {
-      document.body.style.overflow = "";
-      document.body.style.height   = "";
+      clearTimeout(t);
+      clearTimeout(warm);
+      html.classList.remove("gw-page", "dv-page");
     };
   }, []);
 
-  // ── Entrance animations ─────────────────────────────────────────────────────
+  // Seam follows hover with a spring-ish lerp; drives both CSS and shader.
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.15 });
+    const root = rootRef.current!;
+    const mq = window.matchMedia("(max-width: 767px)");
+    let raf = 0;
+    const loop = () => {
+      const c = controls.current;
+      c.vertical = mq.matches ? 1 : 0;
+      if (!diving) c.split += (target.current - c.split) * 0.08;
+      root.style.setProperty("--split", c.split.toFixed(4));
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [diving]);
 
-      tl.fromTo(
-        ".gw-eyebrow",
-        { opacity: 0, y: 14, filter: "blur(6px)" },
-        { opacity: 1, y: 0,  filter: "blur(0px)", duration: 0.8, ease: "power3.out" }
-      )
-        .fromTo(
-          ".gw-title",
-          { opacity: 0, y: 56, filter: "blur(14px)" },
-          { opacity: 1, y: 0,  filter: "blur(0px)", duration: 1.1, ease: "power3.out" },
-          "-=0.55"
-        )
-        .fromTo(
-          ".gw-subtitle",
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0,  duration: 0.7, ease: "power3.out" },
-          "-=0.7"
-        )
-        .fromTo(
-          ".gw-card",
-          { opacity: 0, y: 70, scale: 0.88 },
-          { opacity: 1, y: 0,  scale: 1, duration: 1.0, stagger: 0.13, ease: "back.out(1.6)" },
-          "-=0.5"
-        )
-        .fromTo(
-          ".gw-divider",
-          { opacity: 0, scaleY: 0 },
-          { opacity: 1, scaleY: 1, duration: 0.6, ease: "power2.out" },
-          "-=0.8"
-        );
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  // ── Magnetic hover ──────────────────────────────────────────────────────────
   useEffect(() => {
-    const cards = document.querySelectorAll<HTMLElement>(".gw-card");
-    const cleanups: (() => void)[] = [];
+    if (diving) return;
+    target.current = hover === "dev" ? 0.6 : hover === "creative" ? 0.4 : 0.5;
+  }, [hover, diving]);
 
-    cards.forEach(card => {
-      const onMove = (e: MouseEvent) => {
-        if (transitioning) return;
-        const rect = card.getBoundingClientRect();
-        const dx   = e.clientX - (rect.left + rect.width  / 2);
-        const dy   = e.clientY - (rect.top  + rect.height / 2);
-        const dist = Math.hypot(dx, dy);
-        if (dist < 300) {
-          const pull = (1 - dist / 300) * 0.14;
-          gsap.to(card, { x: dx * pull, y: dy * pull, duration: 0.55, ease: "power2.out" });
-        } else {
-          gsap.to(card, { x: 0, y: 0, duration: 0.7, ease: "power2.out" });
+  const dive = useCallback(
+    (world: World) => {
+      if (diving) return;
+      const { path, accent } = WORLDS[world];
+      setArrival(world);
+
+      if (prefersReducedMotion()) {
+        navigate(path);
+        return;
+      }
+
+      setDiving(world);
+      const c = controls.current;
+      const from = c.split;
+      const to = world === "dev" ? 1 : 0;
+      const t0 = performance.now();
+      let stopWarp = () => {};
+      if (warpRef.current) stopWarp = runWarp(warpRef.current, accent, () => c.zoom);
+
+      let raf = 0;
+      let navigated = false;
+      const step = (now: number) => {
+        const t = (now - t0) / 1000;
+        c.split = from + (to - from) * easeInOut(clamp01(t / 0.9));
+        c.zoom = easeIn(clamp01((t - 0.15) / 1.45));
+        rootRef.current?.style.setProperty("--dive", c.zoom.toFixed(4));
+        if (t > 1.3) rootRef.current?.classList.add("is-flash");
+        if (t > 1.75 && !navigated) {
+          navigated = true;
+          stopWarp();
+          navigate(path);
+          return;
         }
+        raf = requestAnimationFrame(step);
       };
-      const onLeave = () => gsap.to(card, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1,0.5)" });
+      raf = requestAnimationFrame(step);
+      return () => cancelAnimationFrame(raf);
+    },
+    [diving, navigate]
+  );
 
-      document.addEventListener("mousemove", onMove);
-      card.addEventListener("mouseleave", onLeave);
-      cleanups.push(() => {
-        document.removeEventListener("mousemove", onMove);
-        card.removeEventListener("mouseleave", onLeave);
-      });
-    });
+  // Keyboard: ← / → preview, Enter dives into the previewed world
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (diving) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") setHover("dev");
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") setHover("creative");
+      if (e.key === "Enter" && hover && document.activeElement === document.body) dive(hover);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hover, diving, dive]);
 
-    return () => cleanups.forEach(fn => fn());
-  }, [transitioning]);
+  const fine = isFinePointer();
 
-  // ── Card select → cinematic dive-in ──────────────────────────────────────────
-  const handleSelect = (
-    path: string,
-    type: "dev" | "creative",
-    cardEl: HTMLButtonElement | null
-  ) => {
-    if (transitioning || !cardEl) return;
-    setTransitioning(true);
-
-    // Measure card centre in viewport coordinates
-    const rect = cardEl.getBoundingClientRect();
-    const cx   = rect.left + rect.width  / 2;
-    const cy   = rect.top  + rect.height / 2;
-
-    // Calculate offset from viewport center to card center
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const dx = vw / 2 - cx;
-    const dy = vh / 2 - cy;
-
-    const color = type === "dev" ? DEV_COLOR : CREATE_COLOR;
-    const [cr, cg, cb] = color;
-
-    // ── Phase 1: Zoom the entire content toward the card ─────────────────────
-    const contentEl = containerRef.current?.querySelector(".gw-content") as HTMLElement;
-    if (contentEl) {
-      contentEl.style.transformOrigin = `${cx}px ${cy}px`;
-      contentEl.style.perspective = "1200px";
-    }
-
-    // Dim & blur all other elements (header, other card, divider, hint)
-    gsap.to(".gw-header", {
-      opacity: 0,
-      filter: "blur(18px)",
-      y: -40,
-      duration: 0.6,
-      ease: "power3.in",
-    });
-
-    gsap.to(".gw-hint", {
-      opacity: 0,
-      duration: 0.3,
-      ease: "power2.in",
-    });
-
-    gsap.to(".gw-divider", {
-      opacity: 0,
-      scaleY: 0.3,
-      duration: 0.5,
-      ease: "power3.in",
-    });
-
-    // Fade & blur the OTHER card
-    const otherCard = type === "dev" ? ".gw-card-creative" : ".gw-card-dev";
-    gsap.to(otherCard, {
-      opacity: 0,
-      filter: "blur(20px)",
-      scale: 0.8,
-      x: type === "dev" ? 80 : -80,
-      duration: 0.55,
-      ease: "power3.in",
-    });
-
-    // ── Phase 2: The selected card zooms & scales dramatically ───────────────
-    const tl = gsap.timeline();
-
-    // Add glow burst behind selected card
-    cardEl.style.zIndex = "100";
-
-    tl.to(cardEl, {
-      x: dx,
-      y: dy,
-      scale: 1.15,
-      duration: 0.5,
-      ease: "power2.out",
-      boxShadow: `0 0 80px rgba(${cr},${cg},${cb},0.4), 0 0 160px rgba(${cr},${cg},${cb},0.2)`,
-    })
-    .to(cardEl, {
-      scale: 8,
-      duration: 0.7,
-      ease: "power3.in",
-      filter: "brightness(1.6) blur(4px)",
-      opacity: 0.6,
-    })
-    .to(cardEl, {
-      opacity: 0,
-      duration: 0.15,
-      ease: "none",
-    }, "-=0.15");
-
-    // Zoom the background into the card as well
-    gsap.to(".gw-bg", {
-      scale: 2.5,
-      opacity: 0,
-      filter: "blur(24px)",
-      duration: 1.1,
-      ease: "power2.in",
-      transformOrigin: `${cx}px ${cy}px`,
-    });
-
-    // ── Phase 3: Trigger the canvas DiveOverlay partway through ──────────────
-    setTimeout(() => {
-      setDive({
-        path,
-        target: {
-          cx: vw / 2,
-          cy: vh / 2,
-          color,
-        },
-      });
-    }, 400);
-  };
-
-  // Called when DiveOverlay animation finishes
-  const onDiveComplete = useCallback(() => {
-    if (dive) navigate(dive.path);
-  }, [dive, navigate]);
-
-  // ── JSX ─────────────────────────────────────────────────────────────────────
   return (
-    <div className="gw-root" ref={containerRef}>
+    <div
+      ref={rootRef}
+      className={`gw${ready ? " is-ready" : ""}${diving ? ` is-diving is-diving--${diving}` : ""}${hover ? ` is-hover--${hover}` : ""}`}
+      style={{ ["--flash" as string]: diving ? WORLDS[diving].bg : "#000" }}
+    >
+      <HeroShader className="gw-shader" palette={PALETTES.dev} palette2={PALETTES.creative} controls={controls} />
+      <div className="gw-veil" aria-hidden="true" />
+      <Cursor />
 
-      {/* ── World canvas + ambient bg ────────────────────────────── */}
-      <div className="gw-bg" aria-hidden="true">
-        <WorldCanvas />
-        <div className="gw-orb gw-orb-purple" />
-        <div className="gw-orb gw-orb-amber" />
-        <div className="gw-orb gw-orb-center" />
-        <div className="gw-grid" />
-        <div className="gw-vignette" />
-        <div className="gw-noise" />
-      </div>
+      <header className="gw-top">
+        <span className="gw-brand">
+          <span className="dv-logo-mark">MZ</span>
+          <span className="dv-hide-sm">{config.developer.name}</span>
+        </span>
+        <span className="gw-top-mid dv-mono">Select a world</span>
+        <span className="gw-top-right dv-mono">
+          <span className="dv-hide-sm">Islamabad · </span>{time}
+        </span>
+      </header>
 
-      {/* ── Dive overlay (mounts on click) ───────────────────────── */}
-      {dive && (
-        <DiveOverlay target={dive.target} onComplete={onDiveComplete} />
-      )}
-
-      {/* ── Main content ─────────────────────────────────────────── */}
-      <div className="gw-content">
-        {/* Header */}
-        <header className="gw-header">
-          <span className="gw-eyebrow">
-            <span className="gw-dot" />
-            Muhammad Zain · Select Experience
+      {(["dev", "creative"] as World[]).map((w, i) => (
+        <button
+          key={w}
+          type="button"
+          className={`gw-panel gw-panel--${w}`}
+          onPointerEnter={() => fine && setHover(w)}
+          onPointerLeave={() => fine && setHover(null)}
+          onFocus={() => setHover(w)}
+          onBlur={() => setHover(null)}
+          onClick={() => dive(w)}
+          disabled={!!diving}
+          aria-label={w === "dev" ? "Enter the developer portfolio" : "Enter the creative portfolio"}
+          data-cursor="Dive in"
+        >
+          <span className="gw-glyph" aria-hidden="true">{w === "dev" ? "</>" : "✦"}</span>
+          <span className="gw-content">
+            <span className="gw-index dv-mono">
+              0{i + 1} — {w === "dev" ? "Engineering" : "Design & media"}
+            </span>
+            <span className="gw-title">
+              {(w === "dev" ? "Developer" : "Creative").split("").map((ch, k) => (
+                <span key={k} className="gw-ch">
+                  <span style={{ transitionDelay: `${0.25 + i * 0.12 + k * 0.035}s` }}>{ch}</span>
+                </span>
+              ))}
+            </span>
+            <span className="gw-desc">
+              {w === "dev"
+                ? "AI agents, ML systems & full-stack products."
+                : "Brand content, AI video & art direction."}
+            </span>
+            <span className="gw-foot">
+              <span className="gw-chips">
+                {(w === "dev" ? ["AI / ML", "Full-stack", "Automation"] : ["Brand", "AI video", "Motion"]).map((c) => (
+                  <span key={c} className="dv-tag">{c}</span>
+                ))}
+              </span>
+              <span className="gw-enter">
+                <span>Dive in</span>
+                <i aria-hidden="true">↘</i>
+              </span>
+            </span>
           </span>
-          <h1 className="gw-title">
-            Choose Your
-            <br />
-            <em>World</em>
-          </h1>
-          <p className="gw-subtitle">Two identities. One creator.</p>
-        </header>
+        </button>
+      ))}
 
-        {/* Cards row */}
-        <div className="gw-selector">
-
-          {/* ─── Developer Card ─── */}
-          <button
-            type="button"
-            ref={devCardRef}
-            className="gw-card gw-card-dev"
-            onClick={() => handleSelect("/dev", "dev", devCardRef.current)}
-            disabled={transitioning}
-            aria-label="Enter Developer Portfolio"
-          >
-            <div className="gw-card-border" />
-            <div className="gw-card-glow-fill" />
-            <div className="gw-scanlines" />
-            <div className="gw-card-inner">
-              <div className="gw-icon gw-icon-dev">
-                <span className="bracket">&lt;</span>
-                <span className="slash">/</span>
-                <span className="bracket">&gt;</span>
-              </div>
-              <div className="gw-card-label">Full-Stack · AI / ML</div>
-              <h2 className="gw-card-name">Developer</h2>
-              <p className="gw-card-desc">
-                Systems, algorithms,
-                <br />
-                intelligent products.
-              </p>
-              <span className="gw-enter">
-                Enter
-                <span className="gw-arrow">→</span>
-              </span>
-              <div className="gw-chips">
-                <span>React</span>
-                <span>Python</span>
-                <span>AI / ML</span>
-              </div>
-            </div>
-          </button>
-
-          {/* ─── Divider ─── */}
-          <div className="gw-divider" aria-hidden="true">
-            <div className="gw-divider-line" />
-            <span className="gw-divider-or">or</span>
-            <div className="gw-divider-line" />
-          </div>
-
-          {/* ─── Creative Card ─── */}
-          <button
-            type="button"
-            ref={createCardRef}
-            className="gw-card gw-card-creative"
-            onClick={() => handleSelect("/creative", "creative", createCardRef.current)}
-            disabled={transitioning}
-            aria-label="Enter Creative Portfolio"
-          >
-            <div className="gw-card-border" />
-            <div className="gw-card-glow-fill" />
-            <div className="gw-card-inner">
-              <div className="gw-icon gw-icon-creative">✦</div>
-              <div className="gw-card-label">Design · Motion · Media</div>
-              <h2 className="gw-card-name">Creative</h2>
-              <p className="gw-card-desc">
-                Design, motion,
-                <br />
-                visual storytelling.
-              </p>
-              <span className="gw-enter">
-                Enter
-                <span className="gw-arrow">→</span>
-              </span>
-              <div className="gw-chips">
-                <span>Design</span>
-                <span>Motion</span>
-                <span>Media</span>
-              </div>
-            </div>
-          </button>
-
-        </div>
-
-        {/* Bottom hint */}
-        <p className="gw-hint" aria-hidden="true">
-          {transitioning ? "" : "Click a card to enter"}
-        </p>
+      <div className="gw-seam" aria-hidden="true">
+        <span>or</span>
       </div>
+
+      <footer className="gw-bottom dv-mono">
+        <span>{fine ? "Hover to preview · Click to fall in" : "Tap a world to fall in"}</span>
+        <span className="dv-hide-sm">Portfolio ©{new Date().getFullYear()}</span>
+      </footer>
+
+      <canvas ref={warpRef} className="gw-warp" aria-hidden="true" />
+      <div className="gw-flash" aria-hidden="true" />
     </div>
   );
-};
-
-export default Gateway;
+}

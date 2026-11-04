@@ -1,35 +1,64 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { config } from "../config";
+import "../dev/dev.css";
 import "./MyWorks.css";
 
 const MyWorks = () => {
-  return (
-    <div className="myworks-page">
-      <div className="myworks-header">
-        <Link to="/" className="back-button" data-cursor="disable">
-          ← Back to Home
-        </Link>
-        <h1>
-          All <span>Works</span>
-        </h1>
-        <p>A collection of all my projects and creations</p>
-      </div>
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add("dv-page");
+    window.scrollTo(0, 0);
+    return () => html.classList.remove("dv-page");
+  }, []);
 
-      <div className="myworks-grid">
-        {config.projects.map((project, index) => (
-          <div className="myworks-card" key={project.id} data-cursor="disable">
-            <div className="myworks-card-number">0{index + 1}</div>
-            <div className="myworks-card-image">
-              <img src={project.image} alt={project.title} />
-            </div>
-            <div className="myworks-card-info">
-              <h3>{project.title}</h3>
-              <p className="myworks-card-category">{project.category}</p>
-              <p className="myworks-card-description">{project.description}</p>
-              <p className="myworks-card-tech">{project.technologies}</p>
-            </div>
-          </div>
-        ))}
+  return (
+    <div className="dv-root mw-page">
+      <div className="dv-wrap">
+        <header className="mw-head">
+          <Link to="/dev" viewTransition className="mw-back">
+            <span aria-hidden="true">←</span> Back to portfolio
+          </Link>
+          <span className="dv-label">Archive</span>
+          <h1 className="dv-h2">
+            All <em>work</em>
+            <sup>{String(config.projects.length).padStart(2, "0")}</sup>
+          </h1>
+        </header>
+
+        <div className="mw-grid">
+          {config.projects.map((p, i) => (
+            <a
+              key={p.id}
+              href={p.live || p.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mw-card"
+              style={{ ["--hue" as string]: p.hue, animationDelay: `${i * 0.06}s` } as React.CSSProperties}
+            >
+              <div className="mw-visual">
+                {p.image ? (
+                  <img src={p.image} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <span className="mw-word">{p.title}</span>
+                )}
+              </div>
+              <div className="mw-info">
+                <div className="mw-top">
+                  <span className="dv-mono">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="dv-mono dv-muted">{p.category} · {p.year}</span>
+                </div>
+                <h2>{p.title}</h2>
+                <p>{p.description}</p>
+                <div className="dv-tags">
+                  {p.stack.map((s) => (
+                    <span key={s} className="dv-tag">{s}</span>
+                  ))}
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
       </div>
     </div>
   );
