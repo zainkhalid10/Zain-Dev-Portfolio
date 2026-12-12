@@ -10,3 +10,10 @@ creative portfolio's "Life on the gram" wall automatically, sorted by filename.
 - Every tile links to https://www.instagram.com/onlyzainss/
 
 Until there are photos here, the wall shows the client-work tiles instead.
+
+
+## Reels
+
+Put a reel's video in `reels/` named by its Instagram shortcode — the bit in
+the post URL, e.g. `instagram.com/onlyzainss/reel/DfQCgVNuAPm/` →
+`reels/DfQCgVNuAPm.mp4`. Its card on the wall then plays it, muted and looping.

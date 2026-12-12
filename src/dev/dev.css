@@ -2491,3 +2491,55 @@ html.is-arriving .dv-root .dv-nav {
 @keyframes dv-land-nav {
   from { opacity: 0; transform: translate(-50%, -20px); }
 }
+
+/* ── Sheets (lasmentes-style section hand-off) ─────────────────────────
+ * Each [data-sheet] section slides in tilted over the one before it
+ * (motion.ts). It needs its own opaque background to cover what's under. */
+.dv-root main {
+  overflow-x: clip;
+}
+
+[data-sheet] {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-2);
+  border-top: 1px solid var(--line-2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: 0 -30px 90px 10px rgba(0, 0, 0, 0.55);
+  will-change: transform;
+}
+
+/* Blur → sharp heading words */
+[data-words] .dv-w {
+  display: inline-block;
+  will-change: transform, filter, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sheet] { transform: none !important; }
+  [data-words] .dv-w { opacity: 1 !important; filter: none !important; transform: none !important; }
+}
+
+/* Nav back button: arrow in the badge, nudges left on hover */
+.dv-nav-back .dv-logo-mark {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.dv-back-arrow {
+  display: inline-block;
+  transition: transform 0.4s var(--ease);
+}
+
+.dv-nav-back:hover .dv-back-arrow,
+.dv-nav-back:focus-visible .dv-back-arrow {
+  transform: translateX(-4px);
+}
+
+/* Section links sit dead-centre in the bar, whatever the sides' widths */
+.dv-nav-links {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}

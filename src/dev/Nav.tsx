@@ -15,6 +15,7 @@ const DEV_LINKS: NavLink[] = [
 
 interface Props {
   links?: NavLink[];
+  /** no longer shown: the badge is now a Back button */
   mark?: string;
   status?: string;
   cta?: { label: string; href: string; cursor?: string };
@@ -24,7 +25,6 @@ interface Props {
 
 export default function Nav({
   links: LINKS = DEV_LINKS,
-  mark = "MZ",
   status = "Available",
   cta = { label: "Resume", href: config.contact.resume, cursor: "CV" },
   homeLabel = "Gateway",
@@ -97,15 +97,13 @@ export default function Nav({
       <header
         className={`dv-nav${hidden && !open ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}${open ? " is-open" : ""}`}
       >
-        <a
-          href="#top"
-          className="dv-nav-logo"
-          onClick={(e) => { e.preventDefault(); go("top"); }}
-          aria-label="Back to top"
-        >
-          <span className="dv-logo-mark">{mark}</span>
-          <span className="dv-logo-text">Muhammad Zain</span>
-        </a>
+        {/* Back to the main screen (the world picker) */}
+        <Link to="/" className="dv-nav-logo dv-nav-back" aria-label="Back to the main screen" data-cursor="Back">
+          <span className="dv-logo-mark" aria-hidden="true">
+            <span className="dv-back-arrow">←</span>
+          </span>
+          <span className="dv-logo-text">Back</span>
+        </Link>
 
         <nav className="dv-nav-links" aria-label="Sections">
           {LINKS.map(({ id, label }) => (

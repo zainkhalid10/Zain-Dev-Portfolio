@@ -167,7 +167,7 @@ export default function Work() {
       <div className="dv-wrap">
         <header className="dv-head">
           <span className="dv-label" data-reveal>(02) Selected work</span>
-          <h2 className="dv-h2" data-reveal>
+          <h2 className="dv-h2" data-words>
             Things I&apos;ve <em>built</em>
             <sup>{String(config.projects.length).padStart(2, "0")}</sup>
           </h2>

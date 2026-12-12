@@ -8,7 +8,7 @@ export const profile = {
   instagramCreative: "https://instagram.com/c.art.___",
   linkedin: "https://www.linkedin.com/in/muhammad-zain-a0313630b",
   statement:
-    "Beyond the code, I create. Brand identities, campaigns, AI video and motion — built with the same precision I bring to software. I lead with concept, direct the visuals and handle the craft end to end: script, edit, sound and VFX. Technical thinking, artistic intuition.",
+    "Brand identities, campaigns, AI video and video editing — taken from concept to final cut. I direct the visuals and handle the craft myself: script, edit, sound and VFX, with an engineer's precision.",
 };
 
 export const stats = [
@@ -22,8 +22,31 @@ export const stats = [
 export const DRIVE_PORTFOLIO = "https://drive.google.com/drive/folders/1vuZADuMrZZ5sUN35NvOKIe8qmiDOJnAx";
 const folder = (id: string) => `https://drive.google.com/drive/folders/${id}`;
 
-/** Web-sized JPEG thumbnail of a public Drive file (image or video). */
-export const driveImg = (id: string, w = 600) => `https://lh3.googleusercontent.com/d/${id}=w${w}-rj`;
+/** Work images are copied from Drive into /public/images/work (served by
+ *  Vercel). Drive's direct image links get throttled, so we never hotlink.
+ *  To add one: save it as public/images/work/<drive-file-id>.webp. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export const driveImg = (id: string, _w = 600) => `/images/work/${id}.webp`;
+
+/** Hover-card media per brand, picked from the Drive portfolio and stored in
+ *  /public (short muted loops + poster frames, or a still image). */
+export type Clip = { src: string; poster: string };
+const clip = (name: string): Clip => ({ src: `/videos/work/${name}.mp4`, poster: `/videos/work/${name}.webp` });
+
+export const BRAND_MEDIA: Record<string, { clips?: Clip[]; image?: string; images?: string[] }> = {
+  nxtfight: { clips: [clip("nxtfight")] },
+  // FYYTR_3_2 → Contour Cap Tee, played back to back
+  fyytr: { clips: [clip("fyytr-1"), clip("fyytr-2")] },
+  // NYFW runway clip (Drive: Images/AMERICAN DARLING/T2.mp4)
+  "american-darling": { clips: [clip("american-darling")] },
+  yourdoctorsonline: { clips: [clip("yourdoctorsonline")] },
+  ora: { clips: [clip("ora")] },
+  atoms: { clips: [clip("atoms")] },
+  "other-brother": { clips: [clip("other-brother")] },
+  "la-russiante": { image: "/images/work/la-russiante.webp" },
+  karvan: { clips: [clip("karvan")] },
+  "lux-autos": { clips: [clip("lux-autos")] },
+};
 
 export interface Work {
   id: string;
@@ -45,40 +68,11 @@ export interface Work {
   invert?: boolean;
   /** dark logos sit on a light plate */
   plate?: boolean;
+  /** agency the work was done through (shown grouped under it) */
+  via?: string;
 }
 
 export const works: Work[] = [
-  {
-    id: "nxtfight",
-    drive: folder("1o0rb8pHPQBBbvcZVv6k7BkWC9snQMJBA"),
-    title: "NXTFIGHT",
-    category: "Content Strategy & Production",
-    year: "2024 – 2025",
-    region: "UK",
-    description:
-      "Ground-up content partner for a boxing platform connecting fighters, promoters, coaches and gyms — videos, photography, walkthrough demos, moodboards, content calendars and pitch decks, from day one of the startup.",
-    tags: ["Video", "Pitch Deck", "Content Strategy", "Social"],
-    accent: "#ff4d4d",
-    logo: "/images/clients/web/nxtfight.png",
-    cover: "1OBKftvZiElYvG8DcHgwOuM3EeTTUSPga",
-    blend: "normal",
-    plate: true,
-  },
-  {
-    id: "fyytr",
-    drive: folder("1kNa1WVjIpM-fL9SlsbVekC703sMax1qJ"),
-    title: "FYYTR",
-    category: "Brand Content",
-    year: "2024 – 2025",
-    region: "UK",
-    description:
-      "Sister brand to NXTFIGHT — a boxing and sports apparel label. Built the visual content identity from scratch with the founder: product visuals, campaign content and social assets.",
-    tags: ["Apparel", "Video", "Photography", "Brand"],
-    accent: "#ff8c00",
-    logo: "/images/clients/web/FYYTR.png",
-    blend: "normal",
-    invert: true,
-  },
   {
     id: "american-darling",
     title: "American Darling",
@@ -94,6 +88,95 @@ export const works: Work[] = [
     blend: "normal",
   },
   {
+    id: "vector",
+    title: "Vector",
+    category: "Brand Content & Rebrand",
+    year: "2026 – Now",
+    region: "Pakistan",
+    description:
+      "Brand Content Manager — rebranded the company website, produce AI-generated imagery and video for international clients, and lead the reels and social content strategy.",
+    tags: ["Rebrand", "AI Content", "Reels", "VFX"],
+    accent: "#a8d88a",
+    logo: "/images/clients/clean/vector.png",
+    blend: "screen",
+  },
+  {
+    id: "fyytr",
+    via: "Vector",
+    drive: folder("1kNa1WVjIpM-fL9SlsbVekC703sMax1qJ"),
+    title: "FYYTR",
+    category: "Brand Content",
+    year: "2024 – 2025",
+    region: "UAE",
+    description:
+      "Sister brand to NXTFIGHT — a boxing and sports apparel label. Built the visual content identity from scratch with the founder: product visuals, campaign content and social assets.",
+    tags: ["Apparel", "Video", "Photography", "Brand"],
+    accent: "#ff8c00",
+    logo: "/images/clients/clean/fyytr.png",
+    blend: "normal",
+  },
+  {
+    id: "nxtfight",
+    via: "Vector",
+    drive: folder("1o0rb8pHPQBBbvcZVv6k7BkWC9snQMJBA"),
+    title: "NXTFIGHT",
+    category: "Content Strategy & Production",
+    year: "2024 – 2025",
+    region: "UAE",
+    description:
+      "Ground-up content partner for a boxing platform connecting fighters, promoters, coaches and gyms — videos, photography, walkthrough demos, moodboards, content calendars and pitch decks, from day one of the startup.",
+    tags: ["Video", "Pitch Deck", "Content Strategy", "Social"],
+    accent: "#ff4d4d",
+    logo: "/images/clients/clean/nxtfight.png",
+    cover: "1OBKftvZiElYvG8DcHgwOuM3EeTTUSPga",
+    blend: "normal",
+  },
+  {
+    id: "ora",
+    via: "Vector",
+    drive: folder("11HbUuV34rYqTPFYmHHwZyXyMxaGexTm4"),
+    title: "ORA",
+    category: "AI Video · Legal",
+    year: "2025",
+    region: "Switzerland",
+    description:
+      "Swiss legal & lawsuit platform for lawyers. Produced AI-generated video that communicates the product's value to a professional audience — clean, authoritative and conversion-focused.",
+    tags: ["AI Video", "Legal Tech", "Content"],
+    accent: "#7eb8ff",
+    logo: "/images/clients/clean/ora.png",
+    blend: "screen",
+  },
+  {
+    id: "la-russiante",
+    via: "Vector",
+    drive: folder("1UEZyFKJZS5bIhsIVvmfIA7FmKhluDUQ1"),
+    title: "La Russiante",
+    category: "Print & Brand Design",
+    year: "2025",
+    region: "Switzerland",
+    description:
+      "Swiss resort brand — premium cards, collateral and visual assets aligned with the property's luxury positioning and European aesthetic.",
+    tags: ["Print", "Branding", "Luxury"],
+    accent: "#c8a0ff",
+    logo: "/images/clients/clean/la-russiante.png",
+    blend: "screen",
+  },
+  {
+    id: "lux-autos",
+    via: "Vector",
+    drive: folder("1MwGLtnZYqbCEU3YZTyfIOoNS8pWw9uxL"),
+    title: "LUX AUTOS",
+    category: "AI Video · Vehicle Sourcing",
+    year: "2025",
+    region: "UK",
+    description:
+      "Luxury vehicle sourcing & logistics brand — high-end AI video positioning the inventory for an aspirational clientele. Cinematic pacing, premium feel.",
+    tags: ["AI Video", "Automotive", "Luxury", "Motion"],
+    accent: "#ffc870",
+    logo: "/images/clients/clean/luxe-autos.png",
+    blend: "screen",
+  },
+  {
     id: "yourdoctorsonline",
     title: "YourDoctorsOnline",
     category: "Healthcare Content",
@@ -104,20 +187,6 @@ export const works: Work[] = [
     cover: "1XuT0PDJsdgDgNEAFbQfRs0US9JuLY8VK",
     drive: folder("1c23VyTxGA6YJfP-jrlYuc1pVOZae0Qdn"),
     blend: "normal",
-  },
-  {
-    id: "ora",
-    drive: folder("11HbUuV34rYqTPFYmHHwZyXyMxaGexTm4"),
-    title: "ORA",
-    category: "AI Video · Legal",
-    year: "2025",
-    region: "Switzerland",
-    description:
-      "Swiss legal & lawsuit platform for lawyers. Produced AI-generated video that communicates the product's value to a professional audience — clean, authoritative and conversion-focused.",
-    tags: ["AI Video", "Legal Tech", "Content"],
-    accent: "#7eb8ff",
-    logo: "/images/clients/Ora.png",
-    blend: "screen",
   },
   {
     id: "atoms",
@@ -144,20 +213,6 @@ export const works: Work[] = [
     blend: "normal",
   },
   {
-    id: "la-russiante",
-    drive: folder("1UEZyFKJZS5bIhsIVvmfIA7FmKhluDUQ1"),
-    title: "La Russiante",
-    category: "Print & Brand Design",
-    year: "2025",
-    region: "Switzerland",
-    description:
-      "Swiss resort brand — premium cards, collateral and visual assets aligned with the property's luxury positioning and European aesthetic.",
-    tags: ["Print", "Branding", "Luxury"],
-    accent: "#c8a0ff",
-    logo: "/images/clients/Larussinate.png",
-    blend: "screen",
-  },
-  {
     id: "karvan",
     drive: folder("124u9SmUpiifVahIpu4tqXDNGkY_8iSX-"),
     title: "KARVAN",
@@ -168,34 +223,7 @@ export const works: Work[] = [
       "On-ground content partner and co-owner of a resort in Kumrat. Travel to shoot, edit and deliver cinematic content, and run the full social presence — strategy, posting and community.",
     tags: ["Photography", "Video", "Social", "Travel"],
     accent: "#7eddcc",
-    logo: "/images/clients/web/KARVAN.png",
-    blend: "screen",
-  },
-  {
-    id: "lux-autos",
-    drive: folder("1MwGLtnZYqbCEU3YZTyfIOoNS8pWw9uxL"),
-    title: "LUX AUTOS",
-    category: "AI Video · Vehicle Sourcing",
-    year: "2025",
-    region: "UK",
-    description:
-      "Luxury vehicle sourcing & logistics brand — high-end AI video positioning the inventory for an aspirational clientele. Cinematic pacing, premium feel.",
-    tags: ["AI Video", "Automotive", "Luxury", "Motion"],
-    accent: "#ffc870",
-    logo: "/images/clients/web/luxe autos.png",
-    blend: "screen",
-  },
-  {
-    id: "vector",
-    title: "Vector",
-    category: "Brand Content & Rebrand",
-    year: "2026 – Now",
-    region: "Pakistan",
-    description:
-      "Brand Content Manager — rebranded the company website, produce AI-generated imagery and video for international clients, and lead the reels and social content strategy.",
-    tags: ["Rebrand", "AI Content", "Reels", "VFX"],
-    accent: "#a8d88a",
-    logo: "/images/clients/web/vector.png",
+    logo: "/images/clients/clean/karvan.png",
     blend: "screen",
   },
 ];
@@ -245,12 +273,13 @@ export const skills = [
 ];
 
 export const roles = [
-  { title: "Brand Content Manager", org: "Vector Inc · PK", period: "2026 — Now" },
+  { title: "Brand Content Manager", org: "Vector Inc · PK", period: "2026 — Now", current: true },
+  { title: "Marketing and Content Creation", org: "Your Doctors Online", period: "Now", current: true },
   { title: "Brand Content Creator", org: "American Darling · US", period: "2025 — 2026" },
   { title: "Developer & Creator", org: "Stratify One · UK", period: "2025" },
   { title: "Head, Team Media", org: "Takhleeq Society, FAST", period: "2024 — 2025" },
   { title: "Head, Team Media", org: "FAST Adventure Society", period: "2024 — 2025" },
-  { title: "Campus Ambassador", org: "Teen Musafir International", period: "2025" },
+  { title: "Ambassador", org: "Teen Musafir International", period: "2025 — Now", current: true },
 ];
 
 /** Curated wall images from the Drive portfolio (thumbnails served by Drive). */

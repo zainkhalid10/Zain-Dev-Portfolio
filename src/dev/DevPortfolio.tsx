@@ -8,6 +8,7 @@ import Preloader from "./Preloader";
 import Work from "./Work";
 import { About, Beyond, Contact, Experience, Marquee, Stack } from "./Sections";
 import { useReveal } from "./hooks";
+import { useScrollMotion } from "./motion";
 import { consumeArrival, startSmoothScroll } from "./smooth";
 import Arrival from "./Arrival";
 import "./dev.css";
@@ -37,6 +38,7 @@ export default function DevPortfolio() {
   }, []);
 
   useReveal(rootRef, ready);
+  useScrollMotion(rootRef, ready);
 
   return (
     <div className={`dv-root${ready ? " is-ready" : ""}`} ref={rootRef}>

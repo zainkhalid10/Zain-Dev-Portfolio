@@ -108,7 +108,7 @@ export const config = {
     },
   ] as Experience[],
   coCurricular: [
-    { role: "Campus Ambassador", org: "Teen Musafir International" },
+    { role: "Ambassador", org: "Teen Musafir International" },
     { role: "Head, Team Media", org: "Takhleeq Society" },
     { role: "Head, Team Media", org: "FAST Adventure Society" },
     { role: "Volunteer", org: "NASCON Got Talent" },

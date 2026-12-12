@@ -2,9 +2,8 @@
  * The Wall — an Instagram-style living gallery.
  *
  * Drop any .jpg / .png / .webp / .avif into `src/creative/wall/` and it
- * appears here automatically (sorted by filename). Every tile links to
- * Instagram. Until photos are added, the wall fills itself with the real
- * client-work tiles so it never looks empty.
+ * appears here automatically (sorted by filename), mixed in with my
+ * Instagram posts (POSTS below). Every tile links to Instagram.
  *
  * Columns drift endlessly in opposite directions (pure CSS), lean with the
  * scroll on desktop, and pause whenever the wall is off-screen.
@@ -12,7 +11,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { FaInstagram } from "react-icons/fa6";
 import { isFinePointer, onScrollVelocity, prefersReducedMotion } from "../dev/smooth";
-import { driveImg, profile, wallPhotos, works } from "./content";
+import { profile, works } from "./content";
 
 const photos = Object.entries(
   import.meta.glob("./wall/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}", {
@@ -33,13 +32,72 @@ const photos = Object.entries(
       .trim(),
   }));
 
+/**
+ * My own Instagram posts (images saved from the feed into
+ * public/images/ig/<shortcode>.webp). Each tile opens its post.
+ * Newest first.
+ */
+const POSTS: { code: string; path: string; alt: string }[] = [
+  { code: "DguM3SZAfPQ", path: "onlyzainss/p", alt: "RGB? — feet up against the sky" },
+  { code: "Dfwg9ULm-d3", path: "onlyzainss/p", alt: "Flash cards from the Billie Jean King Cup" },
+  { code: "DfQCgVNuAPm", path: "onlyzainss/reel", alt: "Dream — a road through fog at night" },
+  { code: "DeJkxoZjgyo", path: "onlyzainss/p", alt: "Flash me — lightning in a purple storm" },
+  { code: "Db_8KQZitDd", path: "onlyzainss/p", alt: "fo.REST — Kumrat forest" },
+  { code: "DW6GQLTjPLK", path: "onlyzainss/reel", alt: "Grown up in nature" },
+  { code: "DRhWZTzDNcJ", path: "takhleeqfast/reel", alt: "With Takhleeq — the team behind it" },
+  { code: "DOXZewwgS6S", path: "onlyzainss/p", alt: "Moments camera can't capture" },
+  { code: "DN05P8GWGF6", path: "onlyzainss/p", alt: "God is everywhere — mountain valley" },
+  { code: "DC9ui4KuAMn", path: "onlyzainss/p", alt: "Beginning of the end" },
+  { code: "C9p0LkNNPN4", path: "onlyzainss/p", alt: "digicam files." },
+];
+
+/**
+ * Reel videos: drop `<shortcode>.mp4` into src/creative/wall/reels/ and that
+ * reel's card plays it (muted, looping, only while on screen).
+ */
+const REEL_VIDEOS = Object.fromEntries(
+  Object.entries(
+    import.meta.glob("./wall/reels/*.mp4", { eager: true, query: "?url", import: "default" }) as Record<string, string>
+  ).map(([path, url]) => [path.split("/").pop()!.replace(/\.mp4$/, ""), url])
+);
+
+/** brands I've collaborated with on Instagram (logos are their IG profile pictures) */
+const COLLABS = [
+  { name: "Rove Lounge & Restaurant", handle: "roveloungeoffical", logo: "/images/collabs/rove-lounge.jpg" },
+  { name: "Monal Islamabad", handle: "themonalislamabad", logo: "/images/collabs/themonalislamabad.jpg" },
+  { name: "Asian Wok", handle: "asianwokpk", logo: "/images/collabs/asianwokpk.jpg" },
+  { name: "Chiktok", handle: "chiktokbymonalgroup", logo: "/images/collabs/chiktokbymonalgroup.jpg" },
+  { name: "Broadway Pizza", handle: "broadwaypizzaa", logo: "/images/collabs/broadwaypizzaa.jpg" },
+  { name: "Cinnabon Pakistan", handle: "cinnabonpk", logo: "/images/collabs/cinnabonpk.jpg" },
+  { name: "Eggspectation", handle: "eggspectationpk", logo: "/images/collabs/eggspectationpk.jpg" },
+  { name: "The Coffee Bean & Tea Leaf", handle: "cbtlph", logo: "/images/collabs/cbtlph.jpg" },
+  { name: "Cinco Coffee & Cafe", handle: "cincocoffeeandcafe", logo: "/images/collabs/cincocoffeeandcafe.jpg" },
+  { name: "Charcoal", handle: "charcoal.official", logo: "/images/collabs/charcoal-official.jpg" },
+  { name: "The Guy Who Cooks", handle: "cafe_theguywhocooks", logo: "/images/collabs/cafe-theguywhocooks.jpg" },
+  { name: "TLT Restaurant", handle: "find.tlt", logo: "/images/collabs/find-tlt.jpg" },
+  { name: "Le Balto", handle: "lebaltoofficial", logo: "/images/collabs/lebaltoofficial.jpg" },
+  { name: "Parched Islamabad", handle: "parched_islamabad", logo: "/images/collabs/parched-islamabad.jpg" },
+  { name: "Shaghf", handle: "shaghf_isb", logo: "/images/collabs/shaghf-isb.jpg" },
+  { name: "Billie Jean King Cup", handle: "billiejeankingcup", logo: "/images/collabs/billie-jean-king-cup.jpg" },
+  { name: "Pakistan Tennis Federation", handle: "ptftourevents", logo: "/images/collabs/ptf-tour-events.jpg" },
+  { name: "Vector", handle: "vectoraico", logo: "/images/collabs/vector.jpg" },
+  { name: "Teen Musafir", handle: "teen_musafir", logo: "/images/collabs/teen-musafir.jpg" },
+  { name: "Takhleeq", handle: "takhleeqfast", logo: "/images/collabs/takhleeq.jpg" },
+  { name: "Karvaan Resorts", handle: "karvaanresorts", logo: "/images/collabs/karvaan-resorts.jpg" },
+  { name: "FAST Adventure Society", handle: "fast_adventuresociety", logo: "/images/collabs/fast-adventure-society.jpg" },
+  { name: "Best Western Premier Islamabad", handle: "bestwesternpremierislamabad", logo: "/images/collabs/bestwesternpremierislamabad.jpg" },
+  { name: "Megazone", handle: "megazone_f9", logo: "/images/collabs/megazone-f9.jpg" },
+  { name: "Eagles Elite Tours", handle: "eagleselitepk", logo: "/images/collabs/eagleselitepk.jpg" },
+  { name: "Yaar Chalo", handle: "yaar_chalo", logo: "/images/collabs/yaar-chalo.jpg" },
+];
+
 const HANDLES = [
   { handle: "onlyzainss", label: "Personal", url: profile.instagram },
   { handle: "c.art.___", label: "Art page", url: profile.instagramCreative },
 ];
 
 type Tile =
-  | { kind: "photo"; url: string; alt: string; href: string }
+  | { kind: "photo"; url: string; alt: string; href: string; reel?: boolean; video?: string }
   | { kind: "work"; title: string; category: string; logo: string; accent: string; invert?: boolean; plate?: boolean; href: string }
   | { kind: "handle"; handle: string; label: string; href: string }
   | { kind: "quote"; text: string; href: string };
@@ -53,13 +111,15 @@ function buildTiles(): Tile[] {
     alt: p.alt || `Instagram post ${i + 1}`,
     href: profile.instagram,
   }));
-  const work: Tile[] = wallPhotos.map((p) => ({
+  const work: Tile[] = POSTS.map((p) => ({
     kind: "photo" as const,
-    url: driveImg(p.id, 420),
-    alt: `${p.brand} — content by Muhammad Zain`,
-    href: profile.instagram,
+    url: `/images/ig/${p.code}.webp`,
+    alt: p.alt,
+    href: `https://www.instagram.com/${p.path}/${p.code}/`,
+    reel: p.path.endsWith("/reel"),
+    video: REEL_VIDEOS[p.code],
   }));
-  // Spread personal photos evenly through the work so both read as one feed.
+  // Spread local drop-ins evenly through the feed posts.
   const imgs: Tile[] = [];
   const step = personal.length ? Math.max(1, Math.round(work.length / personal.length)) : Infinity;
   let pi = 0;
@@ -107,6 +167,23 @@ function buildTiles(): Tile[] {
   return out.concat(extras);
 }
 
+/** a reel playing inside its card: muted, looping, paused when off-screen */
+function ReelVideo({ src, poster }: { src: string; poster: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (prefersReducedMotion()) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.2 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return <video ref={ref} src={src} poster={poster} muted loop playsInline preload="metadata" aria-hidden="true" />;
+}
+
 function TileView({ tile }: { tile: Tile }) {
   const common = {
     href: tile.href,
@@ -115,9 +192,19 @@ function TileView({ tile }: { tile: Tile }) {
     "data-cursor": "Open",
   } as const;
 
+  if (tile.kind === "photo" && tile.video) {
+    return (
+      <a className="cr-tile cr-tile--photo cr-tile--reel" {...common} aria-label={`${tile.alt} — watch on Instagram`}>
+        <ReelVideo src={tile.video} poster={tile.url} />
+        <span className="cr-tile-badge" aria-hidden="true">▶ Reel</span>
+        <span className="cr-tile-over"><FaInstagram /> Watch on Instagram</span>
+      </a>
+    );
+  }
   if (tile.kind === "photo") {
     return (
-      <a className="cr-tile cr-tile--photo" {...common} aria-label={`${tile.alt} — view on Instagram`}>
+      <a className={`cr-tile cr-tile--photo${tile.reel ? " cr-tile--reel" : ""}`} {...common} aria-label={`${tile.alt} — view on Instagram`}>
+        {tile.reel && <span className="cr-tile-badge" aria-hidden="true">▶ Reel</span>}
         <img
           src={tile.url}
           alt={tile.alt}
@@ -212,18 +299,19 @@ export default function Wall() {
   }, []);
 
   return (
-    <section className="dv-section cr-wall-sec" id="wall">
+    <section className="dv-section cr-wall-sec" id="wall" data-sheet>
       <div className="dv-wrap">
         <header className="cr-wall-head">
           <div>
-            <span className="dv-label" data-reveal>(05) The wall</span>
-            <h2 className="dv-h2" data-reveal>
+            <span className="dv-label" data-reveal>(04) The wall</span>
+            <h2 className="dv-h2" data-words>
               Life on the <em>gram</em>
             </h2>
             <p className="dv-head-note" data-reveal>
               Shoots, edits, AI experiments and the moments between — straight from my Instagram.
             </p>
           </div>
+          <div className="cr-wall-side">
           <div className="cr-handles" data-reveal>
             {HANDLES.map((h) => (
               <a key={h.handle} className="cr-handle" href={h.url} target="_blank" rel="noopener noreferrer" data-cursor="Follow">
@@ -235,6 +323,28 @@ export default function Wall() {
                 <span className="cr-handle-arrow" aria-hidden="true">↗</span>
               </a>
             ))}
+          </div>
+
+          {/* collabs: brands I've posted with */}
+          <div className="cr-collabs" data-reveal>
+            <span className="dv-mono cr-collabs-label">Collabs</span>
+            <ul>
+              {COLLABS.map((c, i) => (
+                <li key={c.handle} style={{ "--i": i } as React.CSSProperties}>
+                  <a
+                    href={`https://instagram.com/${c.handle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="View"
+                    aria-label={`${c.name} on Instagram`}
+                  >
+                    <img src={c.logo} alt="" width={56} height={56} loading="lazy" decoding="async" />
+                    <span>{c.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
           </div>
         </header>
       </div>

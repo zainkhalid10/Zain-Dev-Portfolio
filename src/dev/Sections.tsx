@@ -130,7 +130,7 @@ export function About() {
   const words = config.about.statement.split(" ");
 
   return (
-    <section className="dv-section dv-about" id="about">
+    <section className="dv-section dv-about" id="about" data-sheet>
       <div className="dv-wrap">
         <div className="dv-about-grid">
           <span className="dv-label" data-reveal>(01) About</span>
@@ -176,11 +176,11 @@ export function Experience() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section className="dv-section dv-exp" id="experience">
+    <section className="dv-section dv-exp" id="experience" data-sheet>
       <div className="dv-wrap">
         <header className="dv-head">
           <span className="dv-label" data-reveal>(03) Experience</span>
-          <h2 className="dv-h2" data-reveal>
+          <h2 className="dv-h2" data-words>
             Where I&apos;ve <em>worked</em>
           </h2>
         </header>
@@ -310,11 +310,11 @@ export function Stack() {
   const icons = ["{ }", "◎", "▤", "⟳", "✦"];
 
   return (
-    <section className="dv-section dv-stack-sec" id="stack">
+    <section className="dv-section dv-stack-sec" id="stack" data-sheet>
       <div className="dv-wrap">
         <header className="dv-head">
           <span className="dv-label" data-reveal>(04) Capabilities</span>
-          <h2 className="dv-h2" data-reveal>
+          <h2 className="dv-h2" data-words>
             The <em>toolkit</em>
           </h2>
         </header>
@@ -366,7 +366,7 @@ export function Beyond() {
             <span className="dv-beyond-glyph" aria-hidden="true">✦</span>
             <span className="dv-mono dv-muted">Portfolio</span>
             <h3>The <em>creative</em> side</h3>
-            <p>Brand content, AI video and art direction for clients in the UK, US & Switzerland.</p>
+            <p>Brand content, AI video and art direction for clients in the UK, US, UAE, Switzerland & Pakistan.</p>
             <span className="dv-beyond-arrow" aria-hidden="true">→</span>
           </Link>
         </div>
@@ -402,11 +402,11 @@ export function Contact() {
   ];
 
   return (
-    <section className="dv-contact" id="contact">
+    <section className="dv-contact" id="contact" data-sheet>
       <div className="dv-contact-glow" aria-hidden="true" />
       <div className="dv-wrap">
         <span className="dv-label" data-reveal>(06) Contact</span>
-        <h2 className="dv-contact-title" data-reveal>
+        <h2 className="dv-contact-title" data-words>
           Let&apos;s build something <em>remarkable.</em>
         </h2>
 

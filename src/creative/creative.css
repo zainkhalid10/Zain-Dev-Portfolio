@@ -499,84 +499,233 @@ html.cr-page .dv-cursor-ring.is-hover::before {
   }
 }
 
-/* ── Process ────────────────────────────────────────────────────────── */
+/* ── Process: pinned dive through the title and the four steps ───── */
 
-.cr-process-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: clamp(40px, 6vw, 120px);
-  align-items: start;
-}
-
-.cr-process-intro {
-  position: sticky;
-  top: 120px;
-  display: grid;
-  gap: 18px;
-}
-
-.cr-steps {
-  display: grid;
-  gap: 14px;
-}
-
-.cr-step {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 28px;
-  padding: 32px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
+.cr-dive {
+  position: relative;
   background: var(--bg-2);
-  transition: border-color 0.5s, background 0.6s;
+  border-top: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 
-.cr-step:hover {
-  border-color: rgba(255, 181, 71, 0.4);
-  background:
-    radial-gradient(80% 120% at 0% 0%, rgba(255, 181, 71, 0.1), transparent 60%),
-    var(--bg-2);
+.cr-dive-stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
 }
 
-.cr-step-n {
+.cr-dive-title,
+.cr-dive-step {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  will-change: transform, opacity;
+}
+
+.cr-dive-title {
+  gap: 18px;
+  justify-items: center;
+  text-align: center;
+  padding-inline: 24px;
+}
+
+.cr-dive-title h2 {
   font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(56px, 11vw, 190px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.cr-dive-title h2 em {
+  display: block;
   font-style: italic;
-  font-size: 64px;
-  line-height: 0.9;
   color: var(--accent);
 }
 
-.cr-step h3 {
-  font-size: clamp(26px, 2.4vw, 36px);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  margin-bottom: 8px;
+.cr-dive-hint {
+  margin-top: 18px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  animation: cr-dive-bob 1.8s ease-in-out infinite;
 }
 
-.cr-step p {
+@keyframes cr-dive-bob {
+  50% { transform: translateY(6px); opacity: 0.5; }
+}
+
+.cr-dive-step {
+  grid-template-columns: auto minmax(0, 560px);
+  align-items: center;
+  column-gap: clamp(32px, 5vw, 88px);
+  padding-inline: clamp(20px, 6vw, 96px);
+}
+
+/* the stick-figure scene behind the steps */
+.cr-dive-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cr-dive.is-still .cr-dive-scene {
+  display: none;
+}
+
+/* text centred over the scene, with a soft shadow */
+.cr-dive-step.has-bg {
+  isolation: isolate;
+  grid-template-columns: minmax(0, 680px);
+  justify-items: center;
+  text-align: center;
+}
+
+.cr-dive-step.has-bg .cr-dive-text p {
+  margin-inline: auto;
+  font-size: clamp(17px, 1.45vw, 22px);
+  color: rgba(248, 242, 232, 0.92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 28px rgba(0, 0, 0, 0.7);
+}
+
+.cr-dive-step.has-bg .cr-dive-text {
+  position: relative;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 5vw, 72px);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* soft dark glow behind just the text block, so tracks and tags passing behind stay quiet */
+.cr-dive-step.has-bg .cr-dive-text::before {
+  content: "";
+  position: absolute;
+  inset: -14% -22% -30%;
+  z-index: -1;
+  /* soft edge comes from the gradient itself — no blur filter, which is
+     expensive to redraw while the step is zooming */
+  background: radial-gradient(closest-side at 50% 56%, rgba(10, 8, 6, 0.8), rgba(10, 8, 6, 0.55) 50%, rgba(10, 8, 6, 0.2) 78%, rgba(10, 8, 6, 0) 100%);
+  pointer-events: none;
+}
+
+.cr-dive-step.has-bg .cr-dive-n {
+  color: #ffc76b;
+}
+
+.cr-dive-n {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(48px, 5vw, 80px);
+  line-height: 1;
+  color: var(--accent);
+}
+
+.cr-dive-text h3 {
+  margin: 6px 0 16px;
+  font-size: clamp(56px, 8vw, 132px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.cr-dive-text p {
+  max-width: 34ch;
+  font-size: clamp(16px, 1.3vw, 20px);
   color: var(--muted);
 }
 
-@media (max-width: 900px) {
-  .cr-process-grid {
+/* progress: 01 02 03 04 along the bottom */
+.cr-dive-dots {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 4vh, 40px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.cr-dive-dots i {
+  font-style: normal;
+  color: var(--muted);
+  opacity: 0.35;
+  transition: opacity 0.4s var(--ease), color 0.4s var(--ease);
+}
+
+.cr-dive-dots i.is-past {
+  opacity: 0.7;
+}
+
+.cr-dive-dots i.is-on {
+  opacity: 1;
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .cr-dive-step {
     grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    row-gap: 22px;
   }
-  .cr-process-intro {
-    position: static;
+  .cr-dive-text p {
+    margin-inline: auto;
   }
-  .cr-step {
-    padding: 24px;
-    gap: 18px;
-  }
-  .cr-step-n {
-    font-size: 48px;
-  }
+}
+
+/* Reduced motion: no pin, title and steps simply stack */
+.cr-dive.is-still .cr-dive-stage {
+  height: auto;
+  display: grid;
+  gap: 72px;
+  padding-block: clamp(72px, 8vw, 120px);
+}
+
+.cr-dive.is-still .cr-dive-title,
+.cr-dive.is-still .cr-dive-step {
+  position: static;
+}
+
+.cr-dive.is-still .cr-dive-dots,
+.cr-dive.is-still .cr-dive-hint {
+  display: none;
 }
 
 /* ── Toolkit pills + journey ────────────────────────────────────────── */
 
 .cr-toolkit {
+  position: relative;
   padding-top: 0;
+}
+
+/* the paint-pour canvas sits behind the pills */
+.cr-pour {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cr-toolkit .dv-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* each pill is bordered in the paint that landed on it */
+.cr-pills .cr-pill {
+  /* GSAP drives opacity/scale on scroll; only colours ease */
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+  border-color: color-mix(in srgb, var(--paint, var(--line-2)) 70%, transparent);
+  background: color-mix(in srgb, var(--paint, transparent) 12%, rgba(15, 12, 10, 0.7));
 }
 
 .cr-pills {
@@ -632,58 +781,162 @@ html.cr-page .dv-cursor-ring.is-hover::before {
   gap: 24px;
 }
 
-.cr-roles ul {
-  border-top: 1px solid var(--line);
-}
-
-.cr-role {
+/* Journey: a rail with a dot that floats down through dated stops */
+.cr-journey {
+  --jp: 0;
+  --rail-x: 50%; /* rail runs down the centre */
+  position: relative;
   display: grid;
-  grid-template-columns: 1.3fr 1fr auto;
-  align-items: baseline;
-  gap: 24px;
-  padding: 26px 0;
-  border-bottom: 1px solid var(--line);
-  transition: padding 0.6s var(--ease), opacity 1.1s var(--ease), transform 1.3s var(--ease);
+  gap: clamp(28px, 4vw, 52px);
+  padding-block: 12px;
 }
 
-.cr-role-title {
-  font-family: var(--serif);
-  font-size: clamp(26px, 2.8vw, 44px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  transition: color 0.4s;
+.cr-journey-rail {
+  position: absolute;
+  left: var(--rail-x);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
 }
 
-.cr-role-org {
+.cr-journey-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 60%, transparent));
+  transform-origin: top;
+  transform: scaleY(var(--jp));
+  box-shadow: 0 0 10px rgba(255, 181, 71, 0.5);
+}
+
+.cr-journey-dot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--jp) * 100%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff4dc;
+  box-shadow: 0 0 0 6px rgba(255, 181, 71, 0.18), 0 0 24px 6px rgba(255, 181, 71, 0.55);
+  animation: cr-jdot 1.6s ease-in-out infinite;
+}
+
+@keyframes cr-jdot {
+  50% { box-shadow: 0 0 0 10px rgba(255, 181, 71, 0.08), 0 0 34px 10px rgba(255, 181, 71, 0.4); }
+}
+
+.cr-jstop {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+  align-items: center;
+  opacity: 0.28;
+  transition: opacity 0.7s var(--ease);
+  --jx: 28px; /* text drifts in from this side; the node stays on the rail */
+}
+
+.cr-jstop .cr-jbody,
+.cr-jstop .cr-jdate {
+  transform: translateX(var(--jx));
+  transition: transform 0.9s var(--ease), color 0.5s var(--ease);
+}
+
+.cr-jstop.is-reached {
+  opacity: 1;
+}
+
+.cr-jstop.is-reached .cr-jbody,
+.cr-jstop.is-reached .cr-jdate {
+  transform: none;
+}
+
+.cr-jdate {
+  justify-self: end;
+  font-size: 13px;
+  letter-spacing: 0.08em;
   color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.5s var(--ease);
 }
 
-.cr-role-period {
-  color: var(--muted);
+.cr-jstop.is-reached .cr-jdate {
+  color: var(--accent);
 }
 
-@media (hover: hover) {
-  .cr-role:hover {
-    padding-left: 16px;
+.cr-jnode {
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--bg-2);
+  position: relative;
+  z-index: 1;
+  transition: background 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.5s var(--ease);
+}
+
+.cr-jstop.is-reached .cr-jnode {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.2);
+}
+
+.cr-jbody {
+  display: grid;
+  gap: 4px;
+}
+
+/* Desktop: alternate sides — role on one side of the rail, date on the other */
+@media (min-width: 701px) {
+  .cr-jstop:nth-child(odd of .cr-jstop) .cr-jbody {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: right;
+    justify-items: end;
   }
-  .cr-role:hover .cr-role-title {
-    color: var(--accent);
+  .cr-jstop:nth-child(odd of .cr-jstop) .cr-jnode {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .cr-jstop:nth-child(odd of .cr-jstop) .cr-jdate {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: start;
+  }
+  .cr-jstop:nth-child(odd of .cr-jstop) {
+    --jx: -28px;
   }
 }
 
 @media (max-width: 700px) {
-  .cr-role {
-    grid-template-columns: 1fr auto;
-    gap: 6px 16px;
-    padding: 20px 0;
+  .cr-journey {
+    --rail-x: 14px;
   }
-  .cr-role-org {
-    grid-column: 1;
-    grid-row: 2;
+  .cr-jstop {
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: start;
   }
-  .cr-role-period {
+  .cr-jdate {
     grid-column: 2;
     grid-row: 1;
+    justify-self: start;
+    margin-bottom: 4px;
+  }
+  .cr-jnode {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-top: 4px;
+  }
+  .cr-jbody {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-journey-dot {
+    animation: none;
+    display: none;
   }
 }
 
@@ -1318,4 +1571,780 @@ html.cr-page .dv-cursor-ring.is-hover::before {
     -webkit-mask-image: none;
     mask-image: none;
   }
+}
+
+/* ── Work: big brand names + hover-linked card ─────────────────────────
+ * Names on the left, the focused brand's card on the right. The card
+ * swaps with a directional wipe (CreativePortfolio.tsx → BrandCard). */
+.cr-work .cr-work-head {
+  margin-bottom: clamp(40px, 6vw, 88px);
+}
+
+.cr-brands {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+
+.cr-brands-list {
+  display: grid;
+  gap: clamp(18px, 2vw, 28px);
+  align-content: start;
+}
+
+.cr-brands-now {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cr-brands-names {
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.cr-brands-names button {
+  all: unset;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0.38;
+  transition: opacity 0.5s var(--ease), color 0.5s var(--ease);
+}
+
+.cr-brands-names button.is-feat {
+  font-weight: 600;
+}
+
+/* While the pointer is over the list, everything but the hovered name fades */
+.cr-brands-names.is-hovering button:not(.is-on),
+.cr-brands-names.is-hovering .cr-brands-sep {
+  opacity: 0.16;
+}
+
+/* Active = colour + opacity only. Never change font, weight or spacing here:
+   a width change reflows the paragraph, moves names under the cursor and
+   makes hover flicker between brands. */
+.cr-brands-names button.is-on {
+  opacity: 1;
+  color: var(--acc);
+}
+
+.cr-brands-names button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+.cr-brands-item {
+  white-space: nowrap;
+}
+
+.cr-brands-sep {
+  opacity: 0.22;
+  transition: opacity 0.5s var(--ease);
+}
+
+/* Grouping: Vector, its clients nested underneath, then independent work */
+.cr-brands-line {
+  margin: 0;
+}
+
+.cr-brands-group + .cr-brands-group {
+  margin-top: 0.32em;
+}
+
+.cr-brands-glabel {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: opacity 0.5s var(--ease);
+}
+
+.cr-brands-group--via {
+  position: relative;
+  margin-left: clamp(18px, 2.2vw, 36px);
+  padding-left: clamp(16px, 1.6vw, 26px);
+  font-size: 0.82em;
+}
+
+/* the bracket that ties these brands to Vector */
+.cr-brands-group--via::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -0.2em;
+  bottom: 0.15em;
+  width: 1px;
+  background: linear-gradient(#a8d88a, color-mix(in srgb, #a8d88a 10%, transparent));
+}
+
+.cr-brands-group--via .cr-brands-glabel {
+  color: #a8d88a;
+}
+
+.cr-brands-group--own {
+  margin-top: 0.7em !important;
+  font-size: 0.82em;
+}
+
+.cr-brands-names.is-hovering .cr-brands-glabel {
+  opacity: 0.5;
+}
+
+.cr-via {
+  color: #a8d88a;
+}
+
+.cr-brands-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: clamp(8px, 1.6vw, 24px);
+}
+
+.cr-brands-card {
+  position: sticky;
+  top: clamp(90px, 12vh, 120px);
+}
+
+/* Stacked cards; GSAP shows the focused one */
+.cr-bframe {
+  position: relative;
+  display: grid;
+  /* Open state: a circle big enough to reveal the whole card */
+  clip-path: circle(1400px at 50% 34%);
+  transition: clip-path 0.9s var(--ease), transform 0.9s var(--ease);
+}
+
+/* Not hovering → the card shrinks into a small round lens on the media,
+   which keeps playing; hovering a name opens it back up. */
+.cr-brands-card.is-collapsed .cr-bframe {
+  clip-path: circle(92px at 50% 34%);
+  transform: scale(0.94);
+  transition-duration: 0.7s;
+  /* once closed, the lens slowly breathes */
+  animation: cr-lens-breathe 3.4s ease-in-out 0.8s infinite alternate;
+}
+
+@keyframes cr-lens-breathe {
+  from { clip-path: circle(92px at 50% 34%); }
+  to { clip-path: circle(104px at 50% 34%); }
+}
+
+/* Decoration around the closed lens — centred on the same point */
+.cr-lens-deco {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: 3;
+  width: 280px;
+  height: 280px;
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease), transform 0.6s var(--ease);
+}
+
+.cr-brands-card.is-collapsed .cr-lens-deco {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  transition-delay: 0.3s;
+}
+
+.cr-lens-glow {
+  position: absolute;
+  inset: 38px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--acc) 70%, transparent);
+  box-shadow:
+    0 0 40px color-mix(in srgb, var(--acc) 45%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--acc) 25%, transparent);
+  transition: border-color 0.8s var(--ease), box-shadow 0.8s var(--ease);
+  animation: cr-lens-pulse 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes cr-lens-pulse {
+  from { transform: scale(0.97); opacity: 0.6; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+
+.cr-lens-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: cr-lens-spin 18s linear infinite;
+}
+
+.cr-lens-ring text {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+@keyframes cr-lens-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Logo disc that sits over the closed lens (covers the paused video) */
+.cr-lens-logos {
+  position: absolute;
+  inset: 42px; /* just inside the glow ring, fully covering the lens */
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 90% at 50% 100%, color-mix(in srgb, var(--acc) 34%, transparent), transparent 70%),
+    var(--bg-3);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent);
+  transition: background 0.8s var(--ease);
+  animation: cr-logo-breathe 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes cr-logo-breathe {
+  from { transform: scale(0.98); }
+  to { transform: scale(1.05); }
+}
+
+.cr-lens-logo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.86);
+  filter: blur(6px);
+  transition: opacity 0.5s var(--ease), transform 0.7s var(--ease), filter 0.5s var(--ease);
+}
+
+.cr-lens-logo.is-on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-delay: 0.12s;
+}
+
+.cr-lens-logo img {
+  max-width: 100%;
+  max-height: 62%;
+  object-fit: contain;
+}
+
+.cr-lens-logo img.is-plate {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f4efe6;
+}
+
+.cr-lens-word {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+/* Current brand name, under the lens */
+.cr-lens-name {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--acc);
+  white-space: nowrap;
+  transition: color 0.6s var(--ease);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-bframe,
+  .cr-lens-deco {
+    transition: none;
+  }
+  .cr-brands-card.is-collapsed .cr-bframe,
+  .cr-lens-glow,
+  .cr-lens-ring,
+  .cr-lens-logos {
+    animation: none;
+  }
+}
+
+.cr-bcard {
+  --acc: var(--accent);
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent);
+  background: var(--bg-2);
+  overflow: hidden;
+  visibility: hidden;
+  will-change: clip-path;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+/* Frame height follows the viewer's screen; media inside is never cropped */
+.cr-bcard-art {
+  position: relative;
+  height: clamp(280px, 58svh, 640px);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 110%, color-mix(in srgb, var(--acc) 40%, transparent), transparent 60%),
+    var(--bg-3);
+}
+
+.cr-bcard-media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+
+.cr-bcard-media > video,
+.cr-bcard-fit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cr-bcard-backdrop {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.55) saturate(1.2);
+  pointer-events: none;
+}
+
+.cr-bcard-logo {
+  max-width: 54%;
+  max-height: 46%;
+  object-fit: contain;
+}
+
+.cr-bcard-logo--plate {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #f4efe6;
+}
+
+.cr-bcard-word {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(40px, 4vw, 64px);
+  color: #fff;
+}
+
+.cr-bcard-num {
+  position: absolute;
+  right: 18px;
+  bottom: -8px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(64px, 6vw, 110px);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.cr-bcard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cr-bcard-body {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: clamp(18px, 1.8vw, 28px);
+}
+
+.cr-bcard-body h3 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.1vw, 36px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.cr-bcard .cr-card-meta,
+.cr-bcard .cr-card-foot,
+.cr-bcard .dv-tags {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.cr-bcard-body p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .cr-brands {
+    grid-template-columns: 1fr;
+  }
+  .cr-bcard-art {
+    height: clamp(320px, 62svh, 560px);
+  }
+  .cr-brands-card {
+    position: relative;
+    top: auto;
+    order: -1;
+  }
+  .cr-brands-names {
+    font-size: clamp(30px, 8vw, 48px);
+  }
+}
+
+/* Image slideshow inside a brand card (e.g. American Darling) */
+.cr-slide,
+.cr-slide-bg {
+  opacity: 0;
+  transition: opacity 0.7s var(--ease);
+}
+
+.cr-slide {
+  transform: scale(1.06);
+  transition: opacity 0.7s var(--ease), transform 2.6s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.cr-slide.is-on,
+.cr-slide-bg.is-on {
+  opacity: 1;
+}
+
+.cr-slide.is-on {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-slide,
+  .cr-slide-bg {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Lead brands (American Darling, Vector) each get their own line */
+.cr-brands-group--agency .cr-brands-item {
+  display: block;
+}
+
+.cr-brands-group--agency .cr-brands-sep {
+  display: none;
+}
+
+/* Stats band (statement removed): keep it tight */
+.cr-about.dv-section {
+  padding-block: clamp(40px, 5vw, 72px);
+}
+
+.cr-stats.dv-stats {
+  margin-top: 0;
+  overflow: hidden; /* numbers drop in from just above the line */
+  padding-top: 2px;
+}
+
+/* Tighter rhythm between sections */
+.cr-work.dv-section {
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+.cr-jbody .cr-role-title {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.8vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  transition: color 0.4s;
+}
+
+.cr-jbody .cr-role-org {
+  color: var(--muted);
+}
+
+
+/* "Currently" marker: larger pulsing node, accent italic heading */
+.cr-jnow .cr-jnode {
+  width: 17px;
+  height: 17px;
+}
+
+.cr-jnow.is-reached .cr-jnode {
+  box-shadow: 0 0 0 6px rgba(255, 181, 71, 0.16);
+  animation: cr-jnow 1.8s ease-in-out infinite;
+}
+
+@keyframes cr-jnow {
+  50% { box-shadow: 0 0 0 12px rgba(255, 181, 71, 0.05); }
+}
+
+.cr-jnow .cr-role-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* current roles: dates read "Now" in accent once reached */
+.cr-jstop.is-current.is-reached .cr-role-title {
+  color: var(--text);
+}
+
+/* ── Journey fork: "Currently" splits into three branches on one level ── */
+.cr-jfork {
+  position: static; /* the branch svg positions against the journey list */
+  padding-top: clamp(90px, 9vw, 130px); /* room for the branches to curve */
+}
+
+.cr-jfork-svg {
+  position: absolute;
+  /* the svg covers the whole journey list so it shares its coordinates */
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cr-jfork-base {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.cr-jfork-trail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 6px rgba(255, 181, 71, 0.5));
+}
+
+.cr-jfork-dot {
+  fill: #fff4dc;
+  filter: drop-shadow(0 0 8px rgba(255, 181, 71, 0.9));
+  transition: opacity 0.2s;
+}
+
+/* main dot hides once it has split into the branches */
+.cr-journey.is-forked .cr-journey-dot {
+  opacity: 0;
+}
+
+.cr-jfork-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 40px);
+}
+
+.cr-jbranch {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  text-align: center;
+  opacity: 0.3;
+  transform: translateY(16px);
+  transition: opacity 0.7s var(--ease), transform 0.9s var(--ease);
+}
+
+.cr-jbranch.is-reached {
+  opacity: 1;
+  transform: none;
+}
+
+.cr-jbranch .cr-jnode {
+  margin-bottom: 10px;
+}
+
+.cr-jbranch.is-reached .cr-jnode {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 6px rgba(255, 181, 71, 0.14);
+}
+
+.cr-jbranch .cr-jdate {
+  justify-self: center;
+  transform: none;
+}
+
+.cr-jbranch.is-reached .cr-jdate {
+  color: var(--accent);
+}
+
+.cr-jbranch .cr-role-title {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.2vw, 34px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.cr-jbranch .cr-role-org {
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .cr-jfork {
+    padding-top: 28px;
+  }
+  .cr-jfork-row {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding-left: 28px;
+  }
+  .cr-jbranch {
+    justify-items: start;
+    text-align: left;
+    position: relative;
+  }
+  .cr-jbranch .cr-jnode {
+    position: absolute;
+    left: -28px;
+    top: 2px;
+    margin: 0 0 0 8px;
+  }
+  .cr-jbranch .cr-jdate,
+  .cr-jbranch .cr-jnode,
+  .cr-jbranch .cr-role-title,
+  .cr-jbranch .cr-role-org {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .cr-jbranch .cr-jdate {
+    justify-self: start;
+    margin-bottom: 0;
+  }
+}
+
+/* Wall: handles + the brands I've collaborated with */
+.cr-wall-side {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.cr-collabs {
+  display: grid;
+  gap: 10px;
+}
+
+.cr-collabs-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cr-collabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cr-collabs li {
+  animation: cr-collab-float 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.1s);
+}
+
+@keyframes cr-collab-float {
+  50% { transform: translateY(-4px); }
+}
+
+.cr-collabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 13px;
+  color: var(--text);
+  transition: border-color 0.35s var(--ease), background 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.cr-collabs a:hover,
+.cr-collabs a:focus-visible {
+  border-color: var(--accent);
+  background: rgba(255, 181, 71, 0.08);
+  transform: translateY(-2px);
+}
+
+.cr-collabs img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+
+.cr-collabs a:hover img {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-collabs li { animation: none; }
+}
+
+/* Wall: reels play inside their card */
+.cr-tile--reel video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cr-tile-badge {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(10, 8, 6, 0.6);
+  backdrop-filter: blur(6px);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  pointer-events: none;
 }
