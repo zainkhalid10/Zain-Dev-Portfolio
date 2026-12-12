@@ -503,6 +503,11 @@ html.cr-page .dv-cursor-ring.is-hover::before {
 
 .cr-dive {
   position: relative;
+  /* the pin locks a pixel width; keep the section matching the window
+     instead, so a resize mid-scroll never leaves the scene drawn too wide
+     and snapping back when the pin lets go */
+  width: 100% !important;
+  max-width: 100% !important;
   background: var(--bg-2);
   border-top: 1px solid var(--line);
   border-radius: var(--radius) var(--radius) 0 0;
@@ -805,14 +810,16 @@ html.cr-page .dv-cursor-ring.is-hover::before {
   inset: 0;
   background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 60%, transparent));
   transform-origin: top;
-  transform: scaleY(var(--jp));
+  transform: scaleY(0);
+  will-change: transform;
   box-shadow: 0 0 10px rgba(255, 181, 71, 0.5);
 }
 
 .cr-journey-dot {
   position: absolute;
   left: 50%;
-  top: calc(var(--jp) * 100%);
+  top: 0;
+  will-change: transform;
   width: 12px;
   height: 12px;
   margin: -6px 0 0 -6px;

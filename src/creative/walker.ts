@@ -315,9 +315,14 @@ export function createWalkerScene(canvas: HTMLCanvasElement) {
   const backdrop = document.createElement("canvas");
   const actx = art.getContext("2d");
 
+  let W0 = 0, H0 = 0;
   const resize = () => {
-    const r = canvas.getBoundingClientRect();
+    // layout size, not the on-screen box: transforms on the page (sheets
+    // sliding in, the pin) must never change where the scene is drawn
+    const r = { width: canvas.clientWidth, height: canvas.clientHeight };
     if (!r.width || !r.height) return;
+    if (W0 === r.width && H0 === r.height) return;
+    W0 = r.width; H0 = r.height;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(r.width * dpr);
     canvas.height = Math.round(r.height * dpr);

@@ -82,8 +82,23 @@ export function useScrollMotion(root: React.RefObject<HTMLElement>, ready: boole
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       /* ── Sheets ─────────────────────────────────────────────────── */
-      gsap.utils.toArray<HTMLElement>("[data-sheet]", el).forEach((sheet) => {
-        gsap.fromTo(
+      const sheets = gsap.utils.toArray<HTMLElement>("[data-sheet]", el);
+      const sheetTweens: gsap.core.Tween[] = [];
+      // Everything inside a sheet (paint pour, journey, reveals) measures its
+      // scroll positions while ScrollTrigger refreshes. If the sheet is still
+      // shifted down and tilted at that moment, every one of those triggers
+      // lands late. So lay the sheets flat while measuring, then put them back.
+      const flatten = () => { gsap.set(sheets, { y: 0, rotate: 0 }); };
+      const restore = () =>
+        sheetTweens.forEach((t) => t.scrollTrigger && t.progress(t.scrollTrigger.progress));
+      ScrollTrigger.addEventListener("refreshInit", flatten);
+      ScrollTrigger.addEventListener("refresh", restore);
+      stops.push(() => {
+        ScrollTrigger.removeEventListener("refreshInit", flatten);
+        ScrollTrigger.removeEventListener("refresh", restore);
+      });
+      sheets.forEach((sheet) => {
+        const tw = gsap.fromTo(
           sheet,
           {
             y: () => window.innerHeight * 0.22,
@@ -104,6 +119,7 @@ export function useScrollMotion(root: React.RefObject<HTMLElement>, ready: boole
             },
           }
         );
+        sheetTweens.push(tw);
       });
 
       /* ── Blur → sharp words ─────────────────────────────────────── */

@@ -730,6 +730,10 @@ function Toolkit() {
     const base = Array.from(svg.querySelectorAll<SVGPathElement>(".cr-jfork-base"));
     const trail = Array.from(svg.querySelectorAll<SVGPathElement>(".cr-jfork-trail"));
     const dots = Array.from(svg.querySelectorAll<SVGCircleElement>(".cr-jfork-dot"));
+    const fill = rail.querySelector<HTMLElement>(".cr-journey-fill");
+    const dot = rail.querySelector<HTMLElement>(".cr-journey-dot");
+    let forked = false;
+    let nodeYs: number[] = []; // stop centres, measured on layout, not per frame
     let forkY = 0; // where the rail ends and the branches start
     let endY = 0; // level of the three current nodes
     let lens: number[] = [];
@@ -748,11 +752,17 @@ function Toolkit() {
     const paint = () => {
       const y = progress * endY;
       const onRail = Math.min(1, y / forkY);
-      list.style.setProperty("--jp", String(onRail));
-      list.classList.toggle("is-forked", y > forkY);
-      stops.forEach((s) => {
-        const node = center(s.querySelector<HTMLElement>(".cr-jnode")!).y;
-        s.classList.toggle("is-reached", y >= node - 4);
+      // move only the fill and the dot (compositor transforms), instead of a
+      // CSS variable on the list that restyles every row each frame
+      if (fill) fill.style.transform = `scaleY(${onRail})`;
+      if (dot) dot.style.transform = `translate3d(0, ${onRail * forkY}px, 0)`;
+      if (forked !== y > forkY) {
+        forked = y > forkY;
+        list.classList.toggle("is-forked", forked);
+      }
+      stops.forEach((s, i) => {
+        const on = y >= nodeYs[i] - 4;
+        if (s.classList.contains("is-reached") !== on) s.classList.toggle("is-reached", on);
       });
       const f = Math.max(0, Math.min(1, (y - forkY) / Math.max(1, endY - forkY)));
       base.forEach((p, i) => {
@@ -767,6 +777,7 @@ function Toolkit() {
     };
 
     const layout = () => {
+      nodeYs = stops.map((s) => center(s.querySelector<HTMLElement>(".cr-jnode")!).y);
       const start = center(now.querySelector<HTMLElement>(".cr-jnode")!);
       forkY = start.y;
       rail.style.bottom = `${list.offsetHeight - forkY}px`;
@@ -825,7 +836,7 @@ function Toolkit() {
           trigger: section,
           start: "top 85%",
           endTrigger: el,
-          end: "bottom 55%",
+          end: "bottom 68%", // every pill is painted while it's still well in view
           scrub: 1,
           invalidateOnRefresh: true,
           onRefresh: () => pour.layout(),
