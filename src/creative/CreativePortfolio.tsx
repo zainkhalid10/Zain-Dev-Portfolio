@@ -461,6 +461,37 @@ function WorkGallery() {
   }, [collapsed]);
   const nowRef = useRef<HTMLSpanElement>(null);
 
+  // Same opening as the creative process: the title fills the screen, the
+  // scroll flies the camera through it, and the brands + lens grow out of
+  // the depth behind it. Then the section unpins and scrolls on as normal.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || prefersReducedMotion()) return;
+    const title = section.querySelector<HTMLElement>(".cr-work-dive .cr-dive-title");
+    const content = section.querySelector<HTMLElement>(".cr-work-content");
+    if (!title || !content) return;
+    section.classList.add("is-diving");
+    const ctx = gsap.context(() => {
+      gsap.set(content, { autoAlpha: 0, scale: 0.12, force3D: true });
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: () => `+=${window.innerHeight * 1.5}`,
+          pin: true,
+          scrub: 1.6,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.to(title, { scale: 7, autoAlpha: 0, duration: 1, ease: "power2.in" });
+      tl.to(content, { autoAlpha: 1, scale: 1, duration: 1.2, ease: "sine.out" }, "-=0.45");
+      tl.to({}, { duration: 0.25 }); // a beat to settle before it scrolls on
+    }, section);
+    return () => { ctx.revert(); section.classList.remove("is-diving"); };
+  }, []);
+
   // "[CLIENT]" label decodes to whichever brand is in focus.
   useEffect(() => {
     const el = nowRef.current;
@@ -472,7 +503,17 @@ function WorkGallery() {
 
   return (
     <section className="dv-section cr-work" id="work" ref={sectionRef}>
-      <div className="dv-wrap">
+      {/* the big centred title you dive through (same as the process) */}
+      <div className="cr-work-dive" aria-hidden="true">
+        <div className="cr-dive-title">
+          <span className="dv-label">(01) Selected clients</span>
+          <h2>
+            Work that <em>moves</em>
+          </h2>
+          <span className="cr-dive-hint dv-mono">Scroll to dive in ↓</span>
+        </div>
+      </div>
+      <div className="dv-wrap cr-work-content">
         <header className="cr-work-head">
           <div>
             <span className="dv-label" data-reveal>(01) Selected clients</span>
